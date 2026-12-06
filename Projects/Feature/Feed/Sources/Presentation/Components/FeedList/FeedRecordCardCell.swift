@@ -101,6 +101,8 @@ private extension FeedRecordCardCell {
 
         streakIconImageView.contentMode = .scaleAspectFit
 
+        cardView.showsActionIcons = true
+
         moreButton.setImage(UIImage.icMore.withRenderingMode(.alwaysTemplate), for: .normal)
         moreButton.tintColor = .gray6
         moreButton.addAction(
