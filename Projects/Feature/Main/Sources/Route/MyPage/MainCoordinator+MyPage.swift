@@ -33,6 +33,9 @@ extension MainCoordinator: MyPageRouter {
         case .routeToHealthDataSettings:
             let viewController = myPageBuilder.makeHealthDataSettingsViewController(router: self)
             navigationController.pushViewController(viewController, animated: true)
+        case .routeToNotices:
+            let viewController = myPageBuilder.makeNoticeListViewController(router: self)
+            navigationController.pushViewController(viewController, animated: true)
         }
     }
 }
@@ -50,28 +53,64 @@ extension MainCoordinator: MyPageOutputHandler {
                     contents: "체중 기록이 완료되었어요."
                 )
             )
-        case let .weightRecordFailed(error):
-            let title: String
-            let contents: String
-            if case let .serverError(_, _, fallback) = error {
-                title = fallback.title
-                contents = fallback.message
-            } else {
-                title = error.title
-                contents = error.message
-            }
-
-            mainContainerViewController?.showAlert(
-                configuration: MainAlertConfiguration(
-                    title: title,
-                    contents: contents
-                )
-            )
+        case let .weightRecordFailed(error),
+             let .targetWeightUpdateFailed(error),
+             let .feedbackSendFailed(error):
+            showMyPageErrorAlert(error)
         case .profileUpdated:
             myPageInputHandler?.handle(input: .profileUpdated)
             feedInputHandler?.handle(input: .profileUpdated)
         case .groupUpdated:
             feedInputHandler?.handle(input: .refreshGroups)
+        case .targetWeightUpdateStarted, .feedbackSendStarted:
+            mainContainerViewController?.setLoading(true)
+        case .targetWeightUpdateSucceeded:
+            // 바뀐 목표 체중이 화면에 바로 보이므로 로딩만 닫습니다.
+            mainContainerViewController?.setLoading(false)
+        case .feedbackSendSucceeded:
+            mainContainerViewController?.showAlert(
+                configuration: MainAlertConfiguration(
+                    title: "의견 보내기 완료",
+                    contents: "소중한 의견 감사해요!"
+                )
+            )
         }
+    }
+}
+
+@MainActor
+extension MainCoordinator: MyPageNoticeRouter {
+    public func route(from route: MyPageNoticeRoute) {
+        switch route {
+        case .back:
+            navigationController.popViewController(animated: true)
+        case let .routeToNoticeDetail(noticeId):
+            let viewController = myPageBuilder.makeNoticeDetailViewController(
+                noticeId: noticeId,
+                router: self
+            )
+            navigationController.pushViewController(viewController, animated: true)
+        }
+    }
+}
+
+private extension MainCoordinator {
+    func showMyPageErrorAlert(_ error: NetworkError) {
+        let title: String
+        let contents: String
+        if case let .serverError(_, _, fallback) = error {
+            title = fallback.title
+            contents = fallback.message
+        } else {
+            title = error.title
+            contents = error.message
+        }
+
+        mainContainerViewController?.showAlert(
+            configuration: MainAlertConfiguration(
+                title: title,
+                contents: contents
+            )
+        )
     }
 }

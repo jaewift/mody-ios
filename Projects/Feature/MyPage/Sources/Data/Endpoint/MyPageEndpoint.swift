@@ -40,6 +40,43 @@ enum MyPageEndpoint {
         )
     }
 
+    static func patchTargetWeight(request: TargetWeightUpdateRequest) -> CoreNetworkEndpoint {
+        CoreNetworkEndpoint(
+            path: "api/v1/mypage/target-weight",
+            method: .PATCH,
+            bodyParameters: request
+        )
+    }
+
+    static func postFeedback(request: FeedbackCreateRequest) -> CoreNetworkEndpoint {
+        CoreNetworkEndpoint(
+            path: "api/v1/mypage/feedbacks",
+            method: .POST,
+            bodyParameters: request
+        )
+    }
+
+    static func getNotices(cursor: Int?, size: Int) -> CoreNetworkEndpoint {
+        var queryParameters = ["size": String(size)]
+
+        if let cursor {
+            queryParameters["cursor"] = String(cursor)
+        }
+
+        return CoreNetworkEndpoint(
+            path: "api/v1/notices",
+            method: .GET,
+            queryParameters: queryParameters
+        )
+    }
+
+    static func getNoticeDetail(noticeId: Int) -> CoreNetworkEndpoint {
+        CoreNetworkEndpoint(
+            path: "api/v1/notices/\(noticeId)",
+            method: .GET
+        )
+    }
+
     static func getNotificationSettings() -> CoreNetworkEndpoint {
         CoreNetworkEndpoint(
             path: "api/v1/mypage/notification-settings",

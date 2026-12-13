@@ -60,4 +60,51 @@ public struct MyPageRepository: MyPageRepositoryProtocol {
             endpoint
         )
     }
+
+    /// 변경된 목표 체중을 돌려줍니다. 응답에 값이 없으면 요청한 값을 그대로 씁니다.
+    public func patchTargetWeight(_ targetWeightKg: Double) async throws -> Double {
+        let endpoint = MyPageEndpoint.patchTargetWeight(
+            request: TargetWeightUpdateRequest(targetWeightKg: targetWeightKg)
+        )
+        let response: CoreNetworkResponse<TargetWeightUpdateResponse> = try await network.request(
+            endpoint
+        )
+
+        return response.result?.targetWeightKg ?? targetWeightKg
+    }
+
+    public func postFeedback(type: FeedbackType, content: String) async throws {
+        let endpoint = MyPageEndpoint.postFeedback(
+            request: FeedbackCreateRequest(feedbackType: type, content: content)
+        )
+        let _: CoreNetworkResponse<CoreNetworkEmptyResponse> = try await network.request(
+            endpoint
+        )
+    }
+
+    public func getNotices(cursor: Int?, size: Int) async throws -> NoticePage {
+        let endpoint = MyPageEndpoint.getNotices(cursor: cursor, size: size)
+        let response: CoreNetworkResponse<NoticeListResponse> = try await network.request(
+            endpoint
+        )
+
+        guard let result = response.result else {
+            throw NetworkError.invalidResponse
+        }
+
+        return result.toDomain()
+    }
+
+    public func getNoticeDetail(noticeId: Int) async throws -> NoticeDetail {
+        let endpoint = MyPageEndpoint.getNoticeDetail(noticeId: noticeId)
+        let response: CoreNetworkResponse<NoticeDetailResponse> = try await network.request(
+            endpoint
+        )
+
+        guard let notice = response.result?.toDomain() else {
+            throw NetworkError.invalidResponse
+        }
+
+        return notice
+    }
 }

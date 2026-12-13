@@ -32,4 +32,20 @@ public struct MyPageUseCase {
             weightKg: weightKg
         )
     }
+
+    public func updateTargetWeight(_ targetWeightKg: Double) async throws -> Double {
+        try await myPageRepository.patchTargetWeight(targetWeightKg)
+    }
+
+    public func sendFeedback(type: FeedbackType, content: String) async throws {
+        try await myPageRepository.postFeedback(type: type, content: content)
+    }
+
+    public func fetchNotices(cursor: Int?, size: Int) async throws -> NoticePage {
+        try await myPageRepository.getNotices(cursor: cursor, size: size)
+    }
+
+    public func fetchNoticeDetail(noticeId: Int) async throws -> NoticeDetail {
+        try await myPageRepository.getNoticeDetail(noticeId: noticeId)
+    }
 }

@@ -38,4 +38,15 @@ public protocol MyPageBuildable {
     func makeHealthDataSettingsViewController(
         router: MyPageHealthDataSettingsRouter
     ) -> UIViewController
+
+    @MainActor
+    func makeNoticeListViewController(
+        router: MyPageNoticeRouter
+    ) -> UIViewController
+
+    @MainActor
+    func makeNoticeDetailViewController(
+        noticeId: Int,
+        router: MyPageNoticeRouter
+    ) -> UIViewController
 }
