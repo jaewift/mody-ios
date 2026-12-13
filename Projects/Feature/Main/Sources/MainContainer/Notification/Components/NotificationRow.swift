@@ -42,9 +42,9 @@ private extension NotificationRow {
         switch notification.type {
         case .groupMemberJoined:
             return .icParty
-        case .exerciseReminder:
+        case .exerciseReminder, .buddyExerciseRecorded:
             return .icExercise
-        case .mealReminder:
+        case .mealReminder, .buddyMealRecorded:
             return .icCook
         case .commentCreated:
             return .icComment
