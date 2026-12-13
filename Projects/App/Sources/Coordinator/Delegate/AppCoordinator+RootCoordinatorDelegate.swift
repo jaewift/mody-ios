@@ -14,4 +14,9 @@ extension AppCoordinator: RootCoordinatorDelegate {
         showMain(animated: true)
         (UIApplication.shared.delegate as? AppDelegate)?.registerCurrentFCMToken()
     }
+
+    func consumePendingInviteCode() -> String? {
+        defer { pendingInviteCode = nil }
+        return pendingInviteCode
+    }
 }

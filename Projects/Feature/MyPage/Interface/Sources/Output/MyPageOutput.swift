@@ -13,6 +13,12 @@ public enum MyPageOutput: Equatable {
     case weightRecordFailed(NetworkError)
     case profileUpdated
     case groupUpdated
+    case targetWeightUpdateStarted
+    case targetWeightUpdateSucceeded
+    case targetWeightUpdateFailed(NetworkError)
+    case feedbackSendStarted
+    case feedbackSendSucceeded
+    case feedbackSendFailed(NetworkError)
 }
 
 @MainActor

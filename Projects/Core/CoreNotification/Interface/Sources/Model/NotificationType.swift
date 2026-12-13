@@ -14,4 +14,6 @@ public enum NotificationType: String, Equatable {
     case buddyNudge = "BUDDY_NUDGE"
     case stepChallengeCompleted = "STEP_CHALLENGE_COMPLETED"
     case weeklyChallengeCompleted = "WEEKLY_CHALLENGE_COMPLETED"
+    case buddyMealRecorded = "BUDDY_MEAL_RECORDED"
+    case buddyExerciseRecorded = "BUDDY_EXERCISE_RECORDED"
 }

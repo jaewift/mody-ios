@@ -20,6 +20,8 @@ public struct GroupParticipateFeature {
     public struct State: Equatable {
         public enum AlertCase: Equatable {
             case error(NetworkError)
+            /// 그룹 최대 인원(GROUP304)을 넘어 참여할 수 없는 경우입니다.
+            case groupLimitExceeded
         }
         
         enum JoinError: Equatable {
@@ -55,11 +57,13 @@ public struct GroupParticipateFeature {
         public init(
             entrySource: ModyGroupEntrySource,
             showSignUpDoneContents: Bool,
-            showsBackButton: Bool
+            showsBackButton: Bool,
+            inviteCode: String = ""
         ) {
             self.entrySource = entrySource
             self.showSignUpDoneContents = showSignUpDoneContents
             self.showsBackButton = showsBackButton
+            self.inviteCode = inviteCode
         }
     }
     
@@ -153,8 +157,9 @@ public struct GroupParticipateFeature {
                     state.joinError = .notFound
                     return logJoinFailure
                 case ServerErrorCode.group304.code:
+                    // 입력창 오류 표시와 함께 새 그룹을 만들라는 모달을 띄웁니다.
                     state.joinError = .groupLimitExceeded
-                    return logJoinFailure
+                    return .merge(logJoinFailure, .send(.showAlert(.groupLimitExceeded)))
                 default:
                     return .merge(logJoinFailure, .send(.showAlert(.error(fallback))))
                 }                

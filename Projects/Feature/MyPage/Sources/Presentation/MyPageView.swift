@@ -32,6 +32,16 @@ public struct MyPageView: View {
             ) { store in
                 WeightRecordView(store: store)
             }
+            .sheet(
+                item: $store.scope(\.targetWeightSheet, action: \.targetWeightSheet)
+            ) { store in
+                TargetWeightView(store: store)
+            }
+            .sheet(
+                item: $store.scope(\.feedbackSheet, action: \.feedbackSheet)
+            ) { store in
+                FeedbackView(store: store)
+            }
     }
 }
 
@@ -50,9 +60,11 @@ private extension MyPageView {
                 .padding(.top, 28)
                 .padding(.horizontal, 24)
 
-                WeightSection(weightRecord: store.weightRecord) {
-                    store.send(.weightRecordButtonTapped)
-                }
+                WeightSection(
+                    weightRecord: store.weightRecord,
+                    onRecordButtonTapped: { store.send(.weightRecordButtonTapped) },
+                    onTargetWeightButtonTapped: { store.send(.targetWeightButtonTapped) }
+                )
                 .padding(.top, 28)
                 .padding(.horizontal, 24)
 
@@ -92,6 +104,18 @@ private extension MyPageView {
             settingsRow(
                 title: "건강 데이터 연동 설정",
                 action: { store.send(.healthDataSettingsButtonTapped) },
+                hasDivider: true
+            )
+
+            settingsRow(
+                title: "공지사항",
+                action: { store.send(.noticeButtonTapped) },
+                hasDivider: true
+            )
+
+            settingsRow(
+                title: "모디에 의견 남기기",
+                action: { store.send(.feedbackButtonTapped) },
                 hasDivider: false
             )
         }

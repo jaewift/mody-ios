@@ -22,6 +22,8 @@ extension AppCoordinator {
     @MainActor
     func showSignIn(animated: Bool) {
         mainCoordinator = nil
+        // 로그아웃 등으로 로그인 화면에 오면 이전 계정 알림으로 이동하지 않도록 버립니다.
+        pendingNotificationLink = nil
 
         let coordinator = makeRootCoordinator(self)
         rootCoordinator = coordinator
@@ -37,6 +39,8 @@ extension AppCoordinator {
         mainCoordinator = coordinator
         setRoot(coordinator.navigationController, animated: animated)
         coordinator.start()
+        routePendingNotificationLink()
+        routePendingInviteCode()
     }
 
     @MainActor

@@ -39,7 +39,7 @@ struct WeightRecordView: View {
             Spacer()
         }
         .presentationDetents([
-            .height(max(0, 483 - DeviceSizeManager.shared.bottomSafeAreaInset))
+            .height(max(0, 503 - DeviceSizeManager.shared.bottomSafeAreaInset))
         ])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(36)
@@ -88,37 +88,10 @@ private extension WeightRecordView {
     }
 
     var weightPicker: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            MText(
-                "현재 체중",
-                style: .b7,
-                color: .gray8,
-                alignment: .leading
-            )
-
-            HStack(spacing: 4) {
-                Picker("", selection: $store.currentWeightKg) {
-                    ForEach(store.selectableWeights, id: \.self) { weight in
-                        MText(
-                            "\(weight)",
-                            style: .b1,
-                            color: .gray10
-                        )
-                        .tag(weight)
-                    }
-                }
-                .pickerStyle(.wheel)
-                .labelsHidden()
-                .frame(width: 80, height: 180)
-                .clipped()
-
-                MText(
-                    "kg",
-                    style: .b7,
-                    color: .gray4
-                )
-            }
-            .frame(maxWidth: .infinity)
-        }
+        WeightWheelPicker(
+            title: "현재 체중",
+            selection: $store.currentWeightKg,
+            selectableWeights: store.selectableWeights
+        )
     }
 }

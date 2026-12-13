@@ -43,6 +43,8 @@ public struct MyPageFeature {
         var isProfileRefreshing = false
         var isAllFetched = false
         @Presents var weightRecordSheet: WeightRecordFeature.State?
+        @Presents var targetWeightSheet: TargetWeightFeature.State?
+        @Presents var feedbackSheet: FeedbackFeature.State?
 
         public init(defaultAvatar: DefaultAvatar = .random()) {
             self.defaultAvatar = defaultAvatar
@@ -72,6 +74,15 @@ public struct MyPageFeature {
         case notificationSettingsButtonTapped
         case groupSettingsButtonTapped
         case healthDataSettingsButtonTapped
+        case targetWeightButtonTapped
+        case targetWeightSheet(PresentationAction<TargetWeightFeature.Action>)
+        case targetWeightUpdateSucceeded(Double)
+        case targetWeightUpdateFailed(NetworkError)
+        case noticeButtonTapped
+        case feedbackButtonTapped
+        case feedbackSheet(PresentationAction<FeedbackFeature.Action>)
+        case feedbackSendSucceeded
+        case feedbackSendFailed(NetworkError)
     }
 
     public var body: some ReducerOf<Self> {
@@ -194,10 +205,100 @@ public struct MyPageFeature {
                     analyticsUseCase.log(MyPageAnalyticsEvent.healthDataSettingsOpened)
                     await router(.routeToHealthDataSettings)
                 }
+            case .targetWeightButtonTapped:
+                guard let weightRecord = state.weightRecord else { return .none }
+
+                state.targetWeightSheet = TargetWeightFeature.State(
+                    targetWeight: weightRecord.targetWeightKg
+                )
+                return .none
+            case .targetWeightSheet(.presented(.changeButtonTapped)):
+                guard !state.isLoading, let sheet = state.targetWeightSheet else { return .none }
+
+                let targetWeightKg = sheet.targetWeight
+                state.isLoading = true
+                state.targetWeightSheet = nil
+
+                return .run { [output] send in
+                    await output(.targetWeightUpdateStarted)
+
+                    do {
+                        let updatedWeightKg = try await myPageUseCase.updateTargetWeight(targetWeightKg)
+                        await send(.targetWeightUpdateSucceeded(updatedWeightKg))
+                    } catch {
+                        await send(.targetWeightUpdateFailed(error as? NetworkError ?? .unknown))
+                    }
+                }
+            case let .targetWeightUpdateSucceeded(targetWeightKg):
+                state.isLoading = false
+
+                if let weightRecord = state.weightRecord {
+                    state.weightRecord = WeightRecord(
+                        startWeightKg: weightRecord.startWeightKg,
+                        currentWeightKg: weightRecord.currentWeightKg,
+                        targetWeightKg: targetWeightKg
+                    )
+                }
+
+                return .run { [output] _ in
+                    await output(.targetWeightUpdateSucceeded)
+                }
+            case let .targetWeightUpdateFailed(error):
+                state.isLoading = false
+                return .run { [output] _ in
+                    await output(.targetWeightUpdateFailed(error))
+                }
+            case .targetWeightSheet:
+                return .none
+            case .noticeButtonTapped:
+                return .run { [router] _ in
+                    await router(.routeToNotices)
+                }
+            case .feedbackButtonTapped:
+                state.feedbackSheet = FeedbackFeature.State()
+                return .none
+            case .feedbackSheet(.presented(.sendButtonTapped)):
+                guard !state.isLoading, let sheet = state.feedbackSheet, sheet.canSend else {
+                    return .none
+                }
+
+                let type = sheet.selectedType
+                let content = sheet.trimmedContent
+                state.isLoading = true
+                state.feedbackSheet = nil
+
+                return .run { [output] send in
+                    await output(.feedbackSendStarted)
+
+                    do {
+                        try await myPageUseCase.sendFeedback(type: type, content: content)
+                        await send(.feedbackSendSucceeded)
+                    } catch {
+                        await send(.feedbackSendFailed(error as? NetworkError ?? .unknown))
+                    }
+                }
+            case .feedbackSendSucceeded:
+                state.isLoading = false
+                return .run { [output] _ in
+                    await output(.feedbackSendSucceeded)
+                }
+            case let .feedbackSendFailed(error):
+                state.isLoading = false
+                return .run { [output] _ in
+                    await output(.feedbackSendFailed(error))
+                }
+            case .feedbackSheet:
+                return .none
             }
         }
         .ifLet(\.$weightRecordSheet, action: \.weightRecordSheet) {
             WeightRecordFeature()
+        }
+        .ifLet(\.$targetWeightSheet, action: \.targetWeightSheet) {
+            TargetWeightFeature()
+        }
+        .ifLet(\.$feedbackSheet, action: \.feedbackSheet) {
+            FeedbackFeature()
         }
     }
 }

@@ -13,6 +13,7 @@ public enum MyPageRoute: Equatable {
     case routeToNotificationSettings
     case routeToGroupSettings
     case routeToHealthDataSettings
+    case routeToNotices
 }
 
 @MainActor

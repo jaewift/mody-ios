@@ -12,6 +12,15 @@ actor FeedDemoChatMockRepository: FeedChatRepositoryProtocol {
     private var commentsByRecordId: [Int: [FeedComment]] = [:]
     private var nextCommentId = 1
 
+    func getRecordDetail(
+        groupId: Int,
+        recordId: Int,
+        cursor: Int?,
+        size: Int
+    ) async throws -> FeedRecordPage {
+        FeedRecordPage(records: [], nextCursor: nil, hasNext: false)
+    }
+
     func getComments(
         groupId: Int,
         recordId: Int,

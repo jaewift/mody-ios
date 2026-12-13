@@ -66,6 +66,14 @@ private extension GroupParticipateView {
                 CommonErrorAlertView(networkError) {
                     store.send(.alertAction(.dismiss))
                 }
+            case .groupLimitExceeded:
+                MAlertContentView(
+                    title: "이미 인원이 꽉 찬 그룹이에요",
+                    contents: "새로운 그룹을 만들어주세요.",
+                    trailingButton: MAlertButton("확인") {
+                        store.send(.alertAction(.dismiss))
+                    }
+                )
             }
         }
     }

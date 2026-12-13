@@ -51,10 +51,17 @@ public struct ModyGroupRootFeature {
             self.entrySource = entrySource
             self.showSignUpDoneContents = showSignUpDoneContents
             self.initialScreen = initialScreen
+            let inviteCode: String?
+            if case let .participate(code) = initialScreen {
+                inviteCode = code
+            } else {
+                inviteCode = nil
+            }
             self.groupParticipateState = .init(
                 entrySource: entrySource,
                 showSignUpDoneContents: showSignUpDoneContents,
-                showsBackButton: entryPoint == .main
+                showsBackButton: entryPoint == .main,
+                inviteCode: inviteCode ?? ""
             )
             let createNeedsBackButton: Bool
             switch initialScreen {

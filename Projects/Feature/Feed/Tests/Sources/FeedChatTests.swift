@@ -107,6 +107,118 @@ final class FeedChatTests: XCTestCase {
         XCTAssertNil(endpoint.bodyParameters)
     }
 
+    func testRecordDetailEndpointRequestsRecordDetailPathWithPaging() {
+        let endpoint = FeedChatEndpoint.getRecordDetail(groupId: 1, recordId: 2, cursor: 30, size: 20)
+
+        XCTAssertEqual(endpoint.path, "api/v1/groups/1/records/2")
+        XCTAssertEqual(endpoint.method, .GET)
+        XCTAssertEqual(endpoint.queryParameters["cursor"], "30")
+        XCTAssertEqual(endpoint.queryParameters["size"], "20")
+    }
+
+    func testRecordDetailResponseMapsRecordsAndPaging() throws {
+        let data = Data("""
+        {
+          "totalCount": 2,
+          "currentIndex": 1,
+          "records": [
+            {
+              "recordId": 11,
+              "recordType": "MEAL",
+              "memberId": 7,
+              "nickname": "예은",
+              "recordedTime": "13:05:00",
+              "menu": "계란",
+              "imageUrl": "https://example.com/11.jpg",
+              "displayImageUrl": "https://example.com/11-display.jpg",
+              "isMine": false
+            },
+            {
+              "recordId": 12,
+              "recordType": "EXERCISE",
+              "memberId": 8,
+              "nickname": "재구",
+              "recordedTime": "18:30:00",
+              "exerciseDurationMinutes": 40,
+              "exerciseName": "러닝",
+              "imageUrl": "https://example.com/12.jpg",
+              "isMine": true
+            }
+          ],
+          "nextCursor": 12,
+          "hasNext": true
+        }
+        """.utf8)
+
+        let page = try JSONDecoder().decode(FeedRecordDetailResponse.self, from: data).toDomain()
+
+        XCTAssertEqual(page.records.map(\.recordId), [11, 12])
+        XCTAssertEqual(page.records.map(\.recordType), [.meal, .exercise])
+        XCTAssertEqual(page.records.map(\.recordedTime), ["13:05", "18:30"])
+        XCTAssertEqual(page.records.first?.imageUrl, "https://example.com/11.jpg")
+        XCTAssertEqual(page.nextCursor, 12)
+        XCTAssertTrue(page.hasNext)
+    }
+
+    func testFetchRecordDetailLoadsAllPagesAndMarksMyRecords() async throws {
+        let chatRepository = FeedChatRepositoryMock(recordDetailPages: [
+            nil: FeedRecordPage(
+                records: [makeFeedRecord(id: 1, memberId: 7), makeFeedRecord(id: 2, memberId: 8)],
+                nextCursor: 20,
+                hasNext: true
+            ),
+            20: FeedRecordPage(
+                records: [makeFeedRecord(id: 2, memberId: 8), makeFeedRecord(id: 3, memberId: 9)],
+                nextCursor: nil,
+                hasNext: false
+            )
+        ])
+        let useCase = FeedChatUseCase(
+            chatRepository: chatRepository,
+            feedRepository: FeedRepositoryStub()
+        )
+
+        let records = try await useCase.fetchRecordDetail(groupId: 1, recordId: 2, myMemberId: 8)
+
+        XCTAssertEqual(records.map(\.recordId), [1, 2, 3])
+        XCTAssertEqual(records.map(\.isMine), [false, true, false])
+    }
+
+    func testFetchRecordDetailThrowsNotFoundWhenTargetRecordIsMissing() async {
+        let chatRepository = FeedChatRepositoryMock(recordDetailPages: [
+            nil: FeedRecordPage(
+                records: [makeFeedRecord(id: 1, memberId: 7)],
+                nextCursor: nil,
+                hasNext: false
+            )
+        ])
+        let useCase = FeedChatUseCase(
+            chatRepository: chatRepository,
+            feedRepository: FeedRepositoryStub()
+        )
+
+        do {
+            _ = try await useCase.fetchRecordDetail(groupId: 1, recordId: 99, myMemberId: nil)
+            XCTFail("대상 기록이 없으면 다른 기록을 대신 보여주지 않고 실패해야 합니다.")
+        } catch {
+            XCTAssertEqual(error as? NetworkError, .notFound)
+        }
+    }
+
+    func testFetchRecordDetailPropagatesRepositoryError() async {
+        let useCase = FeedChatUseCase(
+            chatRepository: FeedChatRepositoryMock(),
+            feedRepository: FeedRepositoryStub()
+        )
+
+        do {
+            _ = try await useCase.fetchRecordDetail(groupId: 1, recordId: 2, myMemberId: nil)
+            XCTFail("상세 조회 실패가 호출한 쪽으로 전달되어야 합니다.")
+        } catch {
+            XCTAssertEqual(error as? URLError, URLError(.unsupportedURL))
+        }
+    }
+
     func testInitialPageIndexFindsRequestedRecord() {
         XCTAssertEqual(FeedChatReactor.initialPageIndex(of: 3, in: makeRecords(ids: [1, 2, 3])), 2)
     }
@@ -358,6 +470,18 @@ private extension FeedChatTests {
 }
 
 private struct FeedChatRepositoryMock: FeedChatRepositoryProtocol {
+    var recordDetailPages: [Int?: FeedRecordPage] = [:]
+
+    func getRecordDetail(
+        groupId: Int,
+        recordId: Int,
+        cursor: Int?,
+        size: Int
+    ) async throws -> FeedRecordPage {
+        guard let page = recordDetailPages[cursor] else { throw URLError(.unsupportedURL) }
+        return page
+    }
+
     func getComments(
         groupId: Int,
         recordId: Int,

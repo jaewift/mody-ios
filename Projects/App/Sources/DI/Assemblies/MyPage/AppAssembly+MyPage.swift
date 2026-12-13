@@ -50,6 +50,24 @@ extension AppAssembly {
             )
         }
 
+        container.register(NoticeListFeature.self) { (resolver: Resolver, router: MyPageNoticeRouter) in
+            NoticeListFeature(
+                myPageUseCase: resolver.resolve(),
+                router: { [weak router] route in
+                    router?.route(from: route)
+                }
+            )
+        }
+
+        container.register(NoticeDetailFeature.self) { (resolver: Resolver, router: MyPageNoticeRouter) in
+            NoticeDetailFeature(
+                myPageUseCase: resolver.resolve(),
+                router: { [weak router] route in
+                    router?.route(from: route)
+                }
+            )
+        }
+
         container.register(MyPageBuildable.self) { resolver in
             let imageLoader: RemoteImageLoading = resolver.resolve()
             let cameraCaptureBuilder: CameraCaptureBuildable = resolver.resolve()
@@ -68,6 +86,12 @@ extension AppAssembly {
                     resolver.resolve(argument: (router, outputHandler))
                 },
                 makeHealthDataSettingsFeature: { router in
+                    resolver.resolve(argument: router)
+                },
+                makeNoticeListFeature: { router in
+                    resolver.resolve(argument: router)
+                },
+                makeNoticeDetailFeature: { router in
                     resolver.resolve(argument: router)
                 },
                 imageLoader: imageLoader,

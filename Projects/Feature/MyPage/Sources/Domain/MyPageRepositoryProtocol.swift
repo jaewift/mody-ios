@@ -12,4 +12,8 @@ public protocol MyPageRepositoryProtocol {
     func updateMyPageProfile(_ request: MyPageProfileUpdateRequest) async throws
     func getWeightRecord() async throws -> WeightRecord
     func postRecordWeight(recordedOn: String, weightKg: Double) async throws
+    func patchTargetWeight(_ targetWeightKg: Double) async throws -> Double
+    func postFeedback(type: FeedbackType, content: String) async throws
+    func getNotices(cursor: Int?, size: Int) async throws -> NoticePage
+    func getNoticeDetail(noticeId: Int) async throws -> NoticeDetail
 }

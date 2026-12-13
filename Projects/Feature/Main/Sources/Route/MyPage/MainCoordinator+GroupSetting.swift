@@ -18,7 +18,7 @@ extension MainCoordinator: MyPageGroupSettingsRouter {
             showModyGroup(
                 entryPoint: .groupSettings,
                 entrySource: .rejoin,
-                initialScreen: .participate
+                initialScreen: .participate()
             )
         }
     }

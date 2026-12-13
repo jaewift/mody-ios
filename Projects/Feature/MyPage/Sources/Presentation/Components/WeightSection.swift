@@ -12,6 +12,7 @@ import SwiftUI
 struct WeightSection: View {
     let weightRecord: WeightRecord?
     let onRecordButtonTapped: () -> Void
+    let onTargetWeightButtonTapped: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -24,7 +25,7 @@ struct WeightSection: View {
 
             VStack(spacing: 16) {
                 weightSummary
-                weightRecordButton
+                actionButtons
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 16)
@@ -38,7 +39,7 @@ private extension WeightSection {
     var weightSummary: some View {
         HStack(spacing: 0) {
             weightItem(
-                title: "시작 체중",
+                title: "이전 체중",
                 weight: weightRecord?.startWeightKg
             )
 
@@ -116,10 +117,17 @@ private extension WeightSection {
 }
 
 private extension WeightSection {
-    var weightRecordButton: some View {
-        Button(action: onRecordButtonTapped) {
+    var actionButtons: some View {
+        HStack(spacing: 10) {
+            actionButton(title: "체중 기록", action: onRecordButtonTapped)
+            actionButton(title: "목표 체중 변경", action: onTargetWeightButtonTapped)
+        }
+    }
+
+    func actionButton(title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
             MText(
-                "체중 기록하기",
+                title,
                 style: .b6,
                 color: .systemWhite
             )
@@ -130,5 +138,4 @@ private extension WeightSection {
         }
         .disabled(weightRecord == nil)
     }
-
 }

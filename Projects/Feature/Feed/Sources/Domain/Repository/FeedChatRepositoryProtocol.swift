@@ -6,6 +6,13 @@
 //
 
 public protocol FeedChatRepositoryProtocol {
+    func getRecordDetail(
+        groupId: Int,
+        recordId: Int,
+        cursor: Int?,
+        size: Int
+    ) async throws -> FeedRecordPage
+
     func getComments(
         groupId: Int,
         recordId: Int,

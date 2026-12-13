@@ -19,6 +19,8 @@ public struct MyPageBuilder: MyPageBuildable {
     private let makeNotificationSettingsFeature: (MyPageNotificationSettingsRouter) -> NotificationSettingsFeature
     private let makeGroupSettingsFeature: (MyPageGroupSettingsRouter, MyPageOutputHandler) -> GroupSettingsFeature
     private let makeHealthDataSettingsFeature: (MyPageHealthDataSettingsRouter) -> HealthDataSettingsFeature
+    private let makeNoticeListFeature: (MyPageNoticeRouter) -> NoticeListFeature
+    private let makeNoticeDetailFeature: (MyPageNoticeRouter) -> NoticeDetailFeature
     private let imageLoader: RemoteImageLoading
     private let cameraCaptureBuilder: CameraCaptureBuildable
     
@@ -28,6 +30,8 @@ public struct MyPageBuilder: MyPageBuildable {
         makeNotificationSettingsFeature: @escaping (MyPageNotificationSettingsRouter) -> NotificationSettingsFeature,
         makeGroupSettingsFeature: @escaping (MyPageGroupSettingsRouter, MyPageOutputHandler) -> GroupSettingsFeature,
         makeHealthDataSettingsFeature: @escaping (MyPageHealthDataSettingsRouter) -> HealthDataSettingsFeature,
+        makeNoticeListFeature: @escaping (MyPageNoticeRouter) -> NoticeListFeature,
+        makeNoticeDetailFeature: @escaping (MyPageNoticeRouter) -> NoticeDetailFeature,
         imageLoader: RemoteImageLoading,
         cameraCaptureBuilder: CameraCaptureBuildable
     ) {
@@ -36,6 +40,8 @@ public struct MyPageBuilder: MyPageBuildable {
         self.makeNotificationSettingsFeature = makeNotificationSettingsFeature
         self.makeGroupSettingsFeature = makeGroupSettingsFeature
         self.makeHealthDataSettingsFeature = makeHealthDataSettingsFeature
+        self.makeNoticeListFeature = makeNoticeListFeature
+        self.makeNoticeDetailFeature = makeNoticeDetailFeature
         self.imageLoader = imageLoader
         self.cameraCaptureBuilder = cameraCaptureBuilder
     }
@@ -120,5 +126,32 @@ public struct MyPageBuilder: MyPageBuildable {
         let view = HealthDataSettingsView(store: store)
 
         return UIHostingController(rootView: view)
+    }
+
+    @MainActor
+    public func makeNoticeListViewController(
+        router: MyPageNoticeRouter
+    ) -> UIViewController {
+        let store: StoreOf<NoticeListFeature> = .init(
+            initialState: NoticeListFeature.State()
+        ) {
+            makeNoticeListFeature(router)
+        }
+
+        return UIHostingController(rootView: NoticeListView(store: store))
+    }
+
+    @MainActor
+    public func makeNoticeDetailViewController(
+        noticeId: Int,
+        router: MyPageNoticeRouter
+    ) -> UIViewController {
+        let store: StoreOf<NoticeDetailFeature> = .init(
+            initialState: NoticeDetailFeature.State(noticeId: noticeId)
+        ) {
+            makeNoticeDetailFeature(router)
+        }
+
+        return UIHostingController(rootView: NoticeDetailView(store: store))
     }
 }
