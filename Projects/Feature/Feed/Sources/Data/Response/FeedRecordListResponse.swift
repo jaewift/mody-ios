@@ -63,7 +63,7 @@ extension FeedRecordListResponse {
     }
 }
 
-private extension FeedRecordSummaryResponse {
+extension FeedRecordSummaryResponse {
     func toDomain() -> FeedRecord? {
         guard let imageUrl = imageUrl?.trimmingCharacters(in: .whitespacesAndNewlines),
               !imageUrl.isEmpty else {
@@ -86,7 +86,7 @@ private extension FeedRecordSummaryResponse {
         )
     }
 
-    var normalizedRecordedTime: String {
+    private var normalizedRecordedTime: String {
         guard let recordedTime, !recordedTime.isEmpty else { return "" }
 
         let time = String(recordedTime.prefix(5))

@@ -29,7 +29,7 @@ extension AppAssembly {
             )
         }
 
-        container.register(((FeedChatRouter, Int, String, Int, FeedChatOutputHandler) -> FeedChatReactor).self) { resolver in
+        container.register(((FeedChatRouter, Int, String?, Int, FeedChatOutputHandler) -> FeedChatReactor).self) { resolver in
             return { router, groupId, date, recordId, outputHandler in
                 let chatUseCase: FeedChatUseCase = resolver.resolve()
                 let feedUseCase: FeedUseCase = resolver.resolve()

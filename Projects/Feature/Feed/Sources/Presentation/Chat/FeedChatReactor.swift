@@ -45,7 +45,8 @@ public final class FeedChatReactor: Reactor {
 
     public struct State {
         let groupId: Int
-        let date: String
+        /// 피드에서 들어오면 선택한 날짜, 알림처럼 날짜를 모르면 nil입니다.
+        let date: String?
         let initialRecordId: Int
         var records: [FeedRecordDetail] = []
         var currentPageIndex = 0
@@ -124,7 +125,7 @@ public final class FeedChatReactor: Reactor {
     public init(
         router: FeedChatRouter,
         groupId: Int,
-        date: String,
+        date: String?,
         recordId: Int,
         chatUseCase: FeedChatUseCase,
         feedUseCase: FeedUseCase,
@@ -296,9 +297,10 @@ private extension FeedChatReactor {
             let setProfile: Observable<Mutation> = profile.map { .just(.setMyProfile($0)) } ?? .empty()
 
             do {
-                let records = try await self.chatUseCase.fetchDayRecords(
+                let records = try await self.fetchRecords(
                     groupId: groupId,
                     date: date,
+                    recordId: recordId,
                     myMemberId: profile?.memberId
                 )
                 let index = Self.initialPageIndex(of: recordId, in: records)
@@ -325,6 +327,28 @@ private extension FeedChatReactor {
             fetch,
             .just(.setInitialLoading(false))
         ])
+    }
+
+    /// 날짜를 알면 그날 피드를, 모르면 기록 상세 조회로 같은 날의 피드를 받아옵니다.
+    func fetchRecords(
+        groupId: Int,
+        date: String?,
+        recordId: Int,
+        myMemberId: Int?
+    ) async throws -> [FeedRecordDetail] {
+        guard let date else {
+            return try await chatUseCase.fetchRecordDetail(
+                groupId: groupId,
+                recordId: recordId,
+                myMemberId: myMemberId
+            )
+        }
+
+        return try await chatUseCase.fetchDayRecords(
+            groupId: groupId,
+            date: date,
+            myMemberId: myMemberId
+        )
     }
 
     func fetchComments(recordId: Int) -> Observable<Mutation> {
