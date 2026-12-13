@@ -68,7 +68,7 @@ final class GroupInviteTests: XCTestCase {
         XCTAssertEqual(state.groupParticipateState.inviteCode, "")
     }
 
-    func testGroupLimitExceededShowsAlertInsteadOfInlineError() async {
+    func testGroupLimitExceededShowsInlineErrorAndAlert() async {
         let store = TestStore(
             initialState: GroupParticipateFeature.State(
                 entrySource: .feed,
@@ -86,7 +86,7 @@ final class GroupInviteTests: XCTestCase {
         await store.send(.joinGroupFailure(.serverError(code: "GROUP304", message: nil, fallback: .unknown), code: ""))
         await store.receive(\.showAlert) {
             $0.alertCase = .groupLimitExceeded
-            $0.joinError = nil
+            $0.joinError = .groupLimitExceeded
         }
         await store.finish()
     }

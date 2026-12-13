@@ -26,10 +26,12 @@ public struct GroupParticipateFeature {
         
         enum JoinError: Equatable {
             case notFound
+            case groupLimitExceeded
             
             var message: String {
                 switch self {
                 case .notFound: "존재하지 않는 코드입니다."
+                case .groupLimitExceeded: "이미 인원이 꽉 찬 그룹이에요."
                 }
             }
         }
@@ -155,6 +157,8 @@ public struct GroupParticipateFeature {
                     state.joinError = .notFound
                     return logJoinFailure
                 case ServerErrorCode.group304.code:
+                    // 입력창 오류 표시와 함께 새 그룹을 만들라는 모달을 띄웁니다.
+                    state.joinError = .groupLimitExceeded
                     return .merge(logJoinFailure, .send(.showAlert(.groupLimitExceeded)))
                 default:
                     return .merge(logJoinFailure, .send(.showAlert(.error(fallback))))
