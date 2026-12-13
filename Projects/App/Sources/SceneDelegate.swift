@@ -11,7 +11,7 @@ import KakaoSDKAuth
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
     private var appDependencyContainer: AppDependencyContainer?
-    private var appCoordinator: AppCoordinator?
+    private(set) var appCoordinator: AppCoordinator?
 
     func scene(
         _ scene: UIScene,
@@ -30,6 +30,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         self.appCoordinator = appCoordinator
 
         appCoordinator.start()
+        if let pendingLink = appDelegate.consumePendingNotificationLink() {
+            appCoordinator.handle(notificationLink: pendingLink)
+        }
         window.makeKeyAndVisible()
         window.addKeyboardDismissTapGestureRecognizer()
     }

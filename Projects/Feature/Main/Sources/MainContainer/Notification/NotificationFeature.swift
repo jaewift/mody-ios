@@ -78,11 +78,13 @@ struct NotificationFeature {
                     await router(.back)
                 }
             case let .notificationTapped(item):
-                guard item.type != .commentCreated else { return .none }
+                guard let destination = Self.destination(for: item) else { return .none }
                 analyticsUseCase.log(
                     MainAnalyticsEvent.notificationNavigationSelected(type: item.type)
                 )
-                return route(for: item.type)
+                return .run { [router] _ in
+                    await router(destination)
+                }
             case .onAppear:
                 guard !state.didLoad else { return .none }
                 state.didLoad = true
@@ -129,29 +131,32 @@ struct NotificationFeature {
     }
 }
 
-private extension NotificationFeature {
-    func route(for notificationType: NotificationType) -> Effect<Action> {
-        switch notificationType {
-        case .groupMemberJoined, .groupRecordStreakRisk, .buddyNudge:
-            return .run { [router] _ in
-                await router(.feed)
-            }
+extension NotificationFeature {
+    /// 알림을 눌렀을 때 이동할 곳입니다. 이동할 곳이 없으면 nil입니다.
+    /// 기록 상세 링크(`/groups/{groupId}/records/{recordId}`)가 있으면 알림 종류와 관계없이 먼저 따릅니다.
+    static func destination(for item: NotificationItem) -> NotificationRoute? {
+        if case let .recordDetail(groupId, recordId, date)? = NotificationLink(rawValue: item.link) {
+            return .recordDetail(groupId: groupId, recordId: recordId, date: date)
+        }
+
+        switch item.type {
+        case .groupMemberJoined, .groupRecordStreakRisk, .buddyNudge,
+             .buddyMealRecorded, .buddyExerciseRecorded:
+            return .feed
         case .exerciseReminder:
-            return .run { [router] _ in
-                await router(.record(.exercise))
-            }
+            return .record(.exercise)
         case .mealReminder:
-            return .run { [router] _ in
-                await router(.record(.meal))
-            }
+            return .record(.meal)
         case .stepChallengeCompleted, .weeklyChallengeCompleted:
-            return .run { [router] _ in
-                await router(.challenge)
-            }
+            return .challenge
         case .commentCreated:
-            return .none
+            // 8~9월 초기 댓글 알림은 groupId 없는 예전 링크라 상세로 이동할 수 없습니다.
+            return nil
         }
     }
+}
+
+private extension NotificationFeature {
 
     func fetchNotifications(cursor: Int?) async -> Action {
         do {
@@ -173,4 +178,5 @@ enum NotificationRoute: Equatable {
     case feed
     case challenge
     case record(FeedRecordType)
+    case recordDetail(groupId: Int, recordId: Int, date: String?)
 }
