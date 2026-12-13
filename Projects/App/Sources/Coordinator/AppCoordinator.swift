@@ -19,6 +19,9 @@ final class AppCoordinator {
     var mainCoordinator: MainCoordinating?
     /// 메인 화면이 뜨기 전(스플래시·로그인 중)에 받은 알림 이동 경로입니다.
     var pendingNotificationLink: NotificationLink?
+    /// 메인 화면이 뜨기 전에 초대 링크로 받은 그룹 초대 코드입니다.
+    /// 가입 후 그룹 참여 단계나 메인 진입 시 한 번만 쓰입니다.
+    var pendingInviteCode: String?
 
     init(
         window: UIWindow,
@@ -43,6 +46,23 @@ final class AppCoordinator {
             return
         }
         route(notificationLink, with: mainCoordinator)
+    }
+
+    /// 메인 화면이 떠 있으면 바로 참여 화면을 열고, 아니면 코드를 보관합니다.
+    @MainActor
+    func handle(inviteCode: String) {
+        guard let mainCoordinator else {
+            pendingInviteCode = inviteCode
+            return
+        }
+        mainCoordinator.showGroupParticipate(inviteCode: inviteCode)
+    }
+
+    @MainActor
+    func routePendingInviteCode() {
+        guard let mainCoordinator, let inviteCode = pendingInviteCode else { return }
+        pendingInviteCode = nil
+        mainCoordinator.showGroupParticipate(inviteCode: inviteCode)
     }
 
     @MainActor

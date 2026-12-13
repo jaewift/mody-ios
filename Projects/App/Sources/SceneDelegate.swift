@@ -7,6 +7,7 @@
 
 import UIKit
 import KakaoSDKAuth
+import ModyGroupInterface
 
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
@@ -30,6 +31,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         self.appCoordinator = appCoordinator
 
         appCoordinator.start()
+        // 초대 링크로 앱이 처음 실행된 경우입니다.
+        handleOpenedURLs(connectionOptions.urlContexts.map(\.url))
         if let pendingLink = appDelegate.consumePendingNotificationLink() {
             appCoordinator.handle(notificationLink: pendingLink)
         }
@@ -41,9 +44,17 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         _ scene: UIScene,
         openURLContexts URLContexts: Set<UIOpenURLContext>
     ) {
-        if let url = URLContexts.first?.url {
-            if (AuthApi.isKakaoTalkLoginUrl(url)) {
+        handleOpenedURLs(URLContexts.map(\.url))
+    }
+}
+
+private extension SceneDelegate {
+    func handleOpenedURLs(_ urls: [URL]) {
+        for url in urls {
+            if AuthApi.isKakaoTalkLoginUrl(url) {
                 _ = AuthController.handleOpenUrl(url: url)
+            } else if let inviteCode = GroupInviteLink.inviteCode(from: url) {
+                appCoordinator?.handle(inviteCode: inviteCode)
             }
         }
     }

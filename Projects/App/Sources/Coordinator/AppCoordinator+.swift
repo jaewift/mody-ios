@@ -40,6 +40,7 @@ extension AppCoordinator {
         setRoot(coordinator.navigationController, animated: animated)
         coordinator.start()
         routePendingNotificationLink()
+        routePendingInviteCode()
     }
 
     @MainActor

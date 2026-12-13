@@ -40,7 +40,7 @@ extension RootCoordinator {
             entryPoint: .root,
             entrySource: entrySource,
             showSignUpDoneContents: showSignUpDoneContents,
-            initialScreen: .participate,
+            initialScreen: .participate(inviteCode: delegate?.consumePendingInviteCode()),
             router: self,
             outputHandler: nil
         )

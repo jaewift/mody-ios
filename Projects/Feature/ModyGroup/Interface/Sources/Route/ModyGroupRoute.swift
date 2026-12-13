@@ -26,10 +26,13 @@ public enum ModyGroupEntrySource: String, Equatable {
     case rejoin
     /// 그룹 없이 앱을 다시 실행하거나 다시 로그인
     case relaunch
+    /// 로그인 상태에서 카카오톡 초대 링크로 진입
+    case inviteLink
 }
 
 public enum ModyGroupInitialScreen: Equatable {
-    case participate
+    /// 초대 링크로 들어오면 `inviteCode`가 참여 화면에 미리 채워집니다.
+    case participate(inviteCode: String? = nil)
     case create(needBackButton: Bool)
 }
 
