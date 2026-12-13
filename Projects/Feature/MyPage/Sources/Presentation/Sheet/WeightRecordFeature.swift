@@ -19,7 +19,7 @@ public struct WeightRecordFeature {
 
         public init(currentWeight: Double) {
             let now = Date()
-            let selectableWeights = 20...150
+            let selectableWeights = WeightPickerRange.kilograms
 
             self.dateText = now.toString(format: .custom("yyyy.MM.dd"))
             self.selectableWeights = selectableWeights
