@@ -11,7 +11,14 @@ import CommonDomain
 import CoreAnalyticsInterface
 import FeedInterface
 import ModyGroupInterface
+import ModyLogger
 import ReactorKit
+
+/// 주간 달력 기록 점을 그룹·주 단위로 기억하기 위한 키입니다.
+struct FeedWeekActivityKey: Hashable {
+    let groupId: Int
+    let weekStartDate: String
+}
 
 public final class FeedReactor: Reactor {
     private let authUseCase: AuthUseCaseProtocol
@@ -50,6 +57,17 @@ public final class FeedReactor: Reactor {
 
         var weekCalendarViewState: FeedWeekCalendarViewState
         var weekOffset = 0
+        /// 이미 불러온 주로 돌아왔을 때 기록 점을 바로 보여주기 위한 결과입니다.
+        var recordedDatesByWeek: [FeedWeekActivityKey: Set<String>] = [:]
+
+        /// 지금 화면에 보이는 그룹·주의 키입니다.
+        var currentWeekActivityKey: FeedWeekActivityKey? {
+            guard let groupId = selectedGroup?.groupId,
+                  let weekStartDate = weekCalendarViewState.calendarDates.first?.date else {
+                return nil
+            }
+            return FeedWeekActivityKey(groupId: groupId, weekStartDate: weekStartDate)
+        }
     }
     
     public enum Mutation {
@@ -70,6 +88,13 @@ public final class FeedReactor: Reactor {
             dates: [FeedWeekCalendarModel]
         )
         case markCalendarDateHasRecord(String)
+        /// 주간 기록 여부 응답입니다. 요청한 그룹·주가 지금 화면과 같을 때만 점에 반영합니다.
+        case setWeekActivity(
+            groupId: Int,
+            offset: Int,
+            weekStartDate: String,
+            recordedDates: Set<String>
+        )
         case setSelectedCalendarDate(String)
     }
     
@@ -325,6 +350,9 @@ public final class FeedReactor: Reactor {
             newState.weekCalendarViewState.canMovePreviousWeek = true
             newState.weekCalendarViewState.canMoveNextWeek = offset < 0
         case let .markCalendarDateHasRecord(date):
+            if let key = newState.currentWeekActivityKey {
+                newState.recordedDatesByWeek[key, default: []].insert(date)
+            }
             newState.weekCalendarViewState.calendarDates = newState
                 .weekCalendarViewState
                 .calendarDates
@@ -337,6 +365,25 @@ public final class FeedReactor: Reactor {
                         date: model.date,
                         dayOfWeek: model.dayOfWeek,
                         hasRecord: true
+                    )
+                }
+        case let .setWeekActivity(groupId, offset, weekStartDate, recordedDates):
+            let key = FeedWeekActivityKey(groupId: groupId, weekStartDate: weekStartDate)
+            newState.recordedDatesByWeek[key] = recordedDates
+
+            // 빠르게 주를 넘기거나 그룹을 바꾼 뒤 늦게 도착한 응답은 화면에 반영하지 않습니다.
+            guard newState.weekOffset == offset,
+                  newState.currentWeekActivityKey == key else {
+                break
+            }
+            newState.weekCalendarViewState.calendarDates = newState
+                .weekCalendarViewState
+                .calendarDates
+                .map { model in
+                    FeedWeekCalendarModel(
+                        date: model.date,
+                        dayOfWeek: model.dayOfWeek,
+                        hasRecord: recordedDates.contains(model.date)
                     )
                 }
         case let .setSelectedCalendarDate(date):
@@ -444,6 +491,8 @@ private extension FeedReactor {
             return self.withLoading(
                 Mutation.setInitialFeedLoading,
                 operation: .concat([
+                    // 이전 그룹의 기록 점이 남지 않도록 새 그룹 기준으로 먼저 다시 그립니다.
+                    self.makeCalendarMutation(offset: self.currentState.weekOffset),
                     self.fetchMyMemberIdIfNeeded(),
                     .merge(
                         self.fetchActivityCalendar(
@@ -581,6 +630,7 @@ private extension FeedReactor {
         )
         let models = FeedWeekCalendarCalculator.makeModels(
             containing: targetDate,
+            recordedDates: cachedRecordedDates(offset: offset),
             calendar: calendar
         )
 
@@ -592,48 +642,44 @@ private extension FeedReactor {
     }
 
     func fetchActivityCalendar(groupId: Int, offset: Int) -> Observable<Mutation> {
-        asyncObservable { [weak self] in
+        let weekStartDate = weekStartDateString(offset: offset)
+
+        return asyncObservable { [weak self] in
             guard let self else { return nil }
 
-            guard let activityCalendar = try? await self.feedUseCase.fetchActivityCalendar(
-                groupId: groupId,
-                baseDate: self.weekStartDateString(offset: offset)
-            ) else {
+            do {
+                let activityCalendar = try await self.feedUseCase.fetchActivityCalendar(
+                    groupId: groupId,
+                    baseDate: weekStartDate
+                )
+                let recordedDates = Set(
+                    activityCalendar.days
+                        .filter(\.hasRecord)
+                        .map(\.date)
+                )
+
+                return .setWeekActivity(
+                    groupId: groupId,
+                    offset: offset,
+                    weekStartDate: weekStartDate,
+                    recordedDates: recordedDates
+                )
+            } catch {
+                ModyLogger.debug("[Feed] activity calendar fetch failed (group: \(groupId), week: \(weekStartDate)): \(error)")
                 return nil
             }
-
-            return self.makeWeekCalendarMutation(
-                offset: offset,
-                activityCalendar: activityCalendar
-            )
         }
     }
 
-    func makeWeekCalendarMutation(
-        offset: Int,
-        activityCalendar: FeedActivityCalendarModel
-    ) -> Mutation {
-        let recordedDates = Set(
-            activityCalendar.days
-                .filter(\.hasRecord)
-                .map(\.date)
-        )
-        let targetDate = targetDate(offset: offset)
-        let weekInfo = FeedWeekCalendarCalculator.calculateWeekInfoFromBaseDate(
-            targetDate,
-            calendar: calendar
-        )
-        let models = FeedWeekCalendarCalculator.makeModels(
-            containing: targetDate,
-            recordedDates: recordedDates,
-            calendar: calendar
-        )
+    /// 선택된 그룹에서 이미 불러온 적 있는 주라면 그때의 기록 날짜를 돌려줍니다.
+    func cachedRecordedDates(offset: Int) -> Set<String> {
+        guard let groupId = currentState.selectedGroup?.groupId else { return [] }
 
-        return .setWeekCalendar(
-            offset: offset,
-            title: weekInfo.title,
-            dates: models
+        let key = FeedWeekActivityKey(
+            groupId: groupId,
+            weekStartDate: weekStartDateString(offset: offset)
         )
+        return currentState.recordedDatesByWeek[key] ?? []
     }
 
     func weekStartDateString(offset: Int) -> String {
