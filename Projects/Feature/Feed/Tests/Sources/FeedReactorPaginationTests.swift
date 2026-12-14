@@ -447,6 +447,128 @@ final class FeedReactorPaginationTests: XCTestCase {
     }
 }
 
+// MARK: - 주간 달력 기록 점 표시
+
+extension FeedReactorPaginationTests {
+    func testWeekActivityForOtherWeekDoesNotOverwriteCurrentWeek() {
+        let reactor = makeReactor(
+            feedRepository: FeedPaginationRepositoryMock(pages: []),
+            outputHandler: FeedOutputHandlerSpy()
+        )
+        let state = makeStateWithSelectedGroup(reactor: reactor, groupId: 1)
+        let currentDates = state.weekCalendarViewState.calendarDates
+
+        let newState = reactor.reduce(
+            state: state,
+            mutation: .setWeekActivity(
+                groupId: 1,
+                offset: -1,
+                weekStartDate: "2000-01-02",
+                recordedDates: [currentDates[0].date]
+            )
+        )
+
+        XCTAssertEqual(newState.weekOffset, 0)
+        XCTAssertEqual(newState.weekCalendarViewState.calendarDates, currentDates)
+    }
+
+    func testWeekActivityForOtherGroupIsIgnored() {
+        let reactor = makeReactor(
+            feedRepository: FeedPaginationRepositoryMock(pages: []),
+            outputHandler: FeedOutputHandlerSpy()
+        )
+        let state = makeStateWithSelectedGroup(reactor: reactor, groupId: 1)
+        let currentDates = state.weekCalendarViewState.calendarDates
+
+        let newState = reactor.reduce(
+            state: state,
+            mutation: .setWeekActivity(
+                groupId: 2,
+                offset: 0,
+                weekStartDate: currentDates[0].date,
+                recordedDates: [currentDates[0].date]
+            )
+        )
+
+        XCTAssertEqual(newState.weekCalendarViewState.calendarDates, currentDates)
+    }
+
+    func testWeekActivityForCurrentWeekMarksRecordedDates() {
+        let reactor = makeReactor(
+            feedRepository: FeedPaginationRepositoryMock(pages: []),
+            outputHandler: FeedOutputHandlerSpy()
+        )
+        let state = makeStateWithSelectedGroup(reactor: reactor, groupId: 1)
+        let currentDates = state.weekCalendarViewState.calendarDates
+
+        let newState = reactor.reduce(
+            state: state,
+            mutation: .setWeekActivity(
+                groupId: 1,
+                offset: 0,
+                weekStartDate: currentDates[0].date,
+                recordedDates: [currentDates[0].date]
+            )
+        )
+
+        XCTAssertEqual(
+            newState.weekCalendarViewState.calendarDates.map(\.hasRecord),
+            [true, false, false, false, false, false, false]
+        )
+    }
+
+    func testReturningToLoadedWeekShowsRecordDotsImmediately() async throws {
+        let feedRepository = FeedPaginationRepositoryMock(
+            pages: Array(repeating: makePage(recordIDs: [1], nextCursor: nil, hasNext: false), count: 3),
+            marksEveryActivityDayRecorded: true
+        )
+        let reactor = makeReactor(
+            feedRepository: feedRepository,
+            outputHandler: FeedOutputHandlerSpy()
+        )
+        await loadInitialContent(of: reactor)
+
+        await moveWeek(of: reactor, action: .didTapPreviousWeek, expectedOffset: -1)
+        await moveWeek(of: reactor, action: .didTapNextWeek, expectedOffset: 0)
+
+        // 이미 불러온 주로 돌아오면 서버 응답을 기다리기 전에 점이 바로 보여야 합니다.
+        reactor.action.onNext(.didTapPreviousWeek)
+
+        XCTAssertEqual(reactor.currentState.weekOffset, -1)
+        XCTAssertTrue(reactor.currentState.weekCalendarViewState.calendarDates.allSatisfy(\.hasRecord))
+    }
+}
+
+private extension FeedReactorPaginationTests {
+    func makeStateWithSelectedGroup(reactor: FeedReactor, groupId: Int) -> FeedReactor.State {
+        let group = makeGroup(id: groupId)
+        return reactor.reduce(
+            state: reactor.initialState,
+            mutation: .setGroups([group], selectedGroup: group)
+        )
+    }
+
+    /// 주를 이동하고 그 주의 기록 점 응답까지 반영될 때까지 기다립니다.
+    func moveWeek(
+        of reactor: FeedReactor,
+        action: FeedReactor.Action,
+        expectedOffset: Int
+    ) async {
+        let weekLoaded = expectation(description: "week \(expectedOffset) loaded")
+        reactor.state
+            .filter {
+                $0.weekOffset == expectedOffset
+                    && $0.weekCalendarViewState.calendarDates.allSatisfy(\.hasRecord)
+            }
+            .take(1)
+            .subscribe(onNext: { _ in weekLoaded.fulfill() })
+            .disposed(by: disposeBag)
+
+        reactor.action.onNext(action)
+        await fulfillment(of: [weekLoaded], timeout: 1)
+    }
+}
+
 private extension FeedReactorPaginationTests {
     func makeReactor(
         feedRepository: FeedRepositoryProtocol,
@@ -569,16 +691,20 @@ private actor FeedPaginationRepositoryMock: FeedRepositoryProtocol {
 
     private var pages: [FeedRecordPage]
     private let reportShouldFail: Bool
+    /// true면 요청한 주의 7일을 모두 기록이 있는 날로 돌려줍니다.
+    private let marksEveryActivityDayRecorded: Bool
     private(set) var requests: [Request] = []
     private(set) var activityCalendarRequests: [String] = []
     private(set) var reportRequests: [ReportRequest] = []
 
     init(
         pages: [FeedRecordPage],
-        reportShouldFail: Bool = false
+        reportShouldFail: Bool = false,
+        marksEveryActivityDayRecorded: Bool = false
     ) {
         self.pages = pages
         self.reportShouldFail = reportShouldFail
+        self.marksEveryActivityDayRecorded = marksEveryActivityDayRecorded
     }
 
     func getRecords(
@@ -606,7 +732,7 @@ private actor FeedPaginationRepositoryMock: FeedRepositoryProtocol {
         return FeedActivityCalendarModel(
             weekStartDate: baseDate,
             weekEndDate: baseDate,
-            days: []
+            days: marksEveryActivityDayRecorded ? Self.recordedWeekDays(startingAt: baseDate) : []
         )
     }
 
@@ -620,6 +746,21 @@ private actor FeedPaginationRepositoryMock: FeedRepositoryProtocol {
     }
 
     func deleteRecord(recordId: Int) async throws {}
+
+    private static func recordedWeekDays(startingAt weekStartDate: String) -> [FeedActivityDayModel] {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "Asia/Seoul")
+        formatter.dateFormat = "yyyy-MM-dd"
+        guard let start = formatter.date(from: weekStartDate) else { return [] }
+
+        return (0..<7).compactMap { day in
+            formatter.calendar.date(byAdding: .day, value: day, to: start).map {
+                FeedActivityDayModel(date: formatter.string(from: $0), dayOfWeek: "", hasRecord: true)
+            }
+        }
+    }
 }
 
 private struct FeedPaginationAuthUseCaseMock: AuthUseCaseProtocol {
