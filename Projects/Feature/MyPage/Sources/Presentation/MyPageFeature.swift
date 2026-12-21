@@ -180,10 +180,16 @@ public struct MyPageFeature {
                     )
                 }
 
-                return .run { [output] _ in
-                    analyticsUseCase.log(MyPageAnalyticsEvent.weightRecordCreated)
-                    await output(.weightRecordSucceeded)
-                }
+                // 이전 체중은 서버가 계산하므로, 기록 후 체중 정보를 다시 받아 반영합니다.
+                return .merge(
+                    .run { [output] _ in
+                        analyticsUseCase.log(MyPageAnalyticsEvent.weightRecordCreated)
+                        await output(.weightRecordSucceeded)
+                    },
+                    .run { send in
+                        await send(getWeightRecord())
+                    }
+                )
             case let .weightRecordFailed(error):
                 state.isLoading = false
 
