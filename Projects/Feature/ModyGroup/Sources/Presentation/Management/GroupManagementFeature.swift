@@ -51,6 +51,8 @@ public struct GroupManagementFeature {
         var alertCase: AlertCase?
         var alertState = AlertFeature.State(dismissOnScrimTap: false)
         var isLoading = false
+        /// 순서 저장 요청이 끝나기 전에는 다시 편집하지 않도록 막습니다.
+        var isSavingOrder = false
         var isCodeCopied = false
 
         public init() {}
@@ -75,8 +77,8 @@ public struct GroupManagementFeature {
         case orderEditCancelTapped
         case orderEditDoneTapped
         case groupsMoved(from: IndexSet, to: Int)
-        case orderSaved([GroupModel])
-        case orderSaveFailed(NetworkError)
+        case orderSaved
+        case orderSaveFailed(NetworkError, previousGroups: [GroupModel])
 
         case moreButtonTapped(GroupModel)
         case menuDismissed
@@ -116,7 +118,6 @@ public struct GroupManagementFeature {
                 state.isLoading = false
                 return .none
             case let .groupsFetchFailed(error),
-                 let .orderSaveFailed(error),
                  let .groupExitFailed(error):
                 state.isLoading = false
                 return showError(error, state: &state)
@@ -125,7 +126,8 @@ public struct GroupManagementFeature {
                  .orderEditCancelTapped,
                  .orderEditDoneTapped,
                  .groupsMoved,
-                 .orderSaved:
+                 .orderSaved,
+                 .orderSaveFailed:
                 return reduceOrderEdit(state: &state, action: action)
 
             case .moreButtonTapped,
@@ -149,7 +151,7 @@ private extension GroupManagementFeature {
     func reduceOrderEdit(state: inout State, action: Action) -> Effect<Action> {
         switch action {
         case .orderEditButtonTapped:
-            guard state.canEditOrder else { return .none }
+            guard state.canEditOrder, !state.isSavingOrder else { return .none }
             state.editingGroups = state.groups
             return .none
         case .orderEditCancelTapped:
@@ -159,35 +161,41 @@ private extension GroupManagementFeature {
             state.editingGroups?.move(fromOffsets: source, toOffset: destination)
             return .none
         case .orderEditDoneTapped:
-            guard !state.isLoading, let editingGroups = state.editingGroups else { return .none }
+            guard let editingGroups = state.editingGroups else { return .none }
 
-            guard editingGroups != state.groups else {
-                state.editingGroups = nil
-                return .none
-            }
-
-            state.isLoading = true
-            return .run { send in
-                await send(saveOrder(editingGroups))
-            }
-        case let .orderSaved(groups):
-            state.groups = groups
+            let previousGroups = state.groups
             state.editingGroups = nil
-            state.isLoading = false
+            guard editingGroups != previousGroups else { return .none }
+
+            // 서버 응답을 기다리지 않고 바로 반영하고, 실패하면 이전 순서로 되돌립니다.
+            state.groups = editingGroups
+            state.isSavingOrder = true
+            return .run { send in
+                await send(saveOrder(editingGroups, previousGroups: previousGroups))
+            }
+        case .orderSaved:
+            state.isSavingOrder = false
             return .run { [output] _ in
                 await output(.groupUpdated)
             }
+        case let .orderSaveFailed(error, previousGroups):
+            state.isSavingOrder = false
+            state.groups = previousGroups
+            return showError(error, state: &state)
         default:
             return .none
         }
     }
 
-    func saveOrder(_ groups: [GroupModel]) async -> Action {
+    func saveOrder(_ groups: [GroupModel], previousGroups: [GroupModel]) async -> Action {
         do {
             try await groupUseCase.updateGroupOrder(groupIds: groups.map(\.groupId))
-            return .orderSaved(groups)
+            return .orderSaved
         } catch {
-            return .orderSaveFailed(error as? NetworkError ?? .unknown)
+            return .orderSaveFailed(
+                error as? NetworkError ?? .unknown,
+                previousGroups: previousGroups
+            )
         }
     }
 }

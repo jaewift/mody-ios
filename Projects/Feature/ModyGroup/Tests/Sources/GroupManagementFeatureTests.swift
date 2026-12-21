@@ -67,6 +67,21 @@ final class GroupManagementFeatureTests: XCTestCase {
         XCTAssertEqual(store.state.groups, [groupA, groupB, groupC])
     }
 
+    func testDoneOrderEditAppliesNewOrderImmediatelyWithoutLoading() async {
+        let store = makeStore(initialGroups: [groupA, groupB, groupC])
+        store.exhaustivity = .off
+
+        await store.send(.orderEditButtonTapped)
+        await store.send(.groupsMoved(from: IndexSet(integer: 2), to: 0))
+        await store.send(.orderEditDoneTapped)
+
+        // 서버 응답을 기다리지 않고 바로 새 순서로 편집을 끝냅니다.
+        XCTAssertEqual(store.state.groups, [groupC, groupA, groupB])
+        XCTAssertFalse(store.state.isEditingOrder)
+        XCTAssertFalse(store.state.isLoading)
+        await store.finish()
+    }
+
     func testDoneOrderEditSavesNewOrderAndNotifiesGroupUpdate() async {
         let groupUseCase = GroupManagementUseCaseSpy(groups: [])
         let outputs = OutputRecorder()
@@ -86,7 +101,6 @@ final class GroupManagementFeatureTests: XCTestCase {
         let savedOrders = await groupUseCase.savedOrders
         XCTAssertEqual(savedOrders, [[3, 1, 2]])
         XCTAssertEqual(store.state.groups, [groupC, groupA, groupB])
-        XCTAssertFalse(store.state.isEditingOrder)
         XCTAssertEqual(outputs.values, [.groupUpdated])
     }
 
@@ -104,9 +118,14 @@ final class GroupManagementFeatureTests: XCTestCase {
         XCTAssertFalse(store.state.isEditingOrder)
     }
 
-    func testOrderSaveFailureKeepsEditModeAndShowsError() async {
+    func testOrderSaveFailureRestoresPreviousOrderAndShowsError() async {
         let groupUseCase = GroupManagementUseCaseSpy(groups: [], orderError: NetworkError.unknown)
-        let store = makeStore(initialGroups: [groupA, groupB], groupUseCase: groupUseCase)
+        let outputs = OutputRecorder()
+        let store = makeStore(
+            initialGroups: [groupA, groupB],
+            groupUseCase: groupUseCase,
+            outputs: outputs
+        )
         store.exhaustivity = .off
 
         await store.send(.orderEditButtonTapped)
@@ -114,9 +133,25 @@ final class GroupManagementFeatureTests: XCTestCase {
         await store.send(.orderEditDoneTapped)
         await store.receive(\.orderSaveFailed)
 
-        XCTAssertTrue(store.state.isEditingOrder)
+        XCTAssertFalse(store.state.isEditingOrder)
         XCTAssertEqual(store.state.groups, [groupA, groupB])
         XCTAssertEqual(store.state.alertCase, .error(.unknown))
+        XCTAssertTrue(outputs.values.isEmpty)
+    }
+
+    func testOrderEditCannotStartWhileSavingPreviousOrder() async {
+        let groupUseCase = GroupManagementUseCaseSpy(groups: [], orderDelay: .milliseconds(300))
+        let store = makeStore(initialGroups: [groupA, groupB], groupUseCase: groupUseCase)
+        store.exhaustivity = .off
+
+        await store.send(.orderEditButtonTapped)
+        await store.send(.groupsMoved(from: IndexSet(integer: 1), to: 0))
+        await store.send(.orderEditDoneTapped)
+        await store.send(.orderEditButtonTapped)
+
+        // 저장 결과로 순서가 되돌려질 수 있으므로 저장이 끝나기 전에는 다시 편집하지 않습니다.
+        XCTAssertFalse(store.state.isEditingOrder)
+        await store.finish()
     }
 
     // MARK: - 더보기 메뉴
@@ -244,12 +279,14 @@ private final class RouteRecorder {
 private actor GroupManagementUseCaseSpy: GroupUseCaseProtocol {
     private let groups: [GroupModel]
     private let orderError: Error?
+    private let orderDelay: Duration?
     private(set) var savedOrders: [[Int]] = []
     private(set) var exitedGroupIDs: [Int] = []
 
-    init(groups: [GroupModel], orderError: Error? = nil) {
+    init(groups: [GroupModel], orderError: Error? = nil, orderDelay: Duration? = nil) {
         self.groups = groups
         self.orderError = orderError
+        self.orderDelay = orderDelay
     }
 
     func createGroup(name: String) async throws -> String { "" }
@@ -258,6 +295,7 @@ private actor GroupManagementUseCaseSpy: GroupUseCaseProtocol {
     func exitGroup(groupId: Int) async throws { exitedGroupIDs.append(groupId) }
 
     func updateGroupOrder(groupIds: [Int]) async throws {
+        if let orderDelay { try await Task.sleep(for: orderDelay) }
         if let orderError { throw orderError }
         savedOrders.append(groupIds)
     }
