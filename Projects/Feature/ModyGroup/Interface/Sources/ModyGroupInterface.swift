@@ -17,4 +17,10 @@ public protocol ModyGroupBuildable {
         router: ModyGroupRouter,
         outputHandler: ModyGroupOutputHandler?
     ) -> UIViewController
+
+    @MainActor
+    func makeGroupManagementViewController(
+        router: GroupManagementRouter,
+        outputHandler: ModyGroupOutputHandler?
+    ) -> UIViewController
 }

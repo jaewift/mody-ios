@@ -13,7 +13,8 @@ extension FeedViewController {
         groupList: [GroupModel],
         selectedGroup: GroupModel,
         onGroupSelect: @escaping (GroupModel) -> Void,
-        onAddGroupTap: @escaping () -> Void
+        onAddGroupTap: @escaping () -> Void,
+        onGroupManagementTap: @escaping () -> Void
     ) {
         guard presentedViewController == nil else { return }
 
@@ -29,6 +30,11 @@ extension FeedViewController {
                 onAddGroupTap: { [weak self] in
                     self?.dismiss(animated: true) {
                         onAddGroupTap()
+                    }
+                },
+                onGroupManagementTap: { [weak self] in
+                    self?.dismiss(animated: true) {
+                        onGroupManagementTap()
                     }
                 }
             )

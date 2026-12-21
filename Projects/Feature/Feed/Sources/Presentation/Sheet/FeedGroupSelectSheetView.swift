@@ -14,21 +14,26 @@ struct FeedGroupSelectSheetView: View {
     private let selectedGroup: GroupModel
     private let onGroupSelect: (GroupModel) -> Void
     private let onAddGroupTap: () -> Void
+    private let onGroupManagementTap: () -> Void
 
     init(
         groupList: [GroupModel],
         selectedGroup: GroupModel,
         onGroupSelect: @escaping (GroupModel) -> Void,
-        onAddGroupTap: @escaping () -> Void
+        onAddGroupTap: @escaping () -> Void,
+        onGroupManagementTap: @escaping () -> Void
     ) {
         self.groupList = groupList
         self.selectedGroup = selectedGroup
         self.onGroupSelect = onGroupSelect
         self.onAddGroupTap = onAddGroupTap
+        self.onGroupManagementTap = onGroupManagementTap
     }
 
     var body: some View {
         VStack(spacing: 16) {
+            header
+
             VStack(spacing: 8) {
                 ForEach(groupList, id: \.groupId) { group in
                     groupRow(group)
@@ -42,6 +47,42 @@ struct FeedGroupSelectSheetView: View {
         .padding(.top, 36)
         .background(Color.systemWhite)
         .ignoresSafeArea(.container, edges: .bottom)
+    }
+}
+
+private extension FeedGroupSelectSheetView {
+    var header: some View {
+        HStack(spacing: 0) {
+            MText(
+                "내 그룹",
+                style: .h3,
+                color: .gray10,
+                alignment: .leading
+            )
+
+            Spacer()
+
+            groupManagementButton
+        }
+    }
+
+    var groupManagementButton: some View {
+        Button(action: onGroupManagementTap) {
+            HStack(spacing: 2) {
+                MText(
+                    "그룹 관리",
+                    style: .b7,
+                    color: .gray8
+                )
+
+                Image.icRightArrow
+                    .resizable()
+                    .renderingMode(.template)
+                    .foregroundStyle(Color.gray8)
+                    .frame(width: 20, height: 20)
+            }
+            .contentShape(Rectangle())
+        }
     }
 }
 

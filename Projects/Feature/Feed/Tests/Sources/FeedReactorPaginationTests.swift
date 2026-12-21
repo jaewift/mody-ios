@@ -349,6 +349,25 @@ final class FeedReactorPaginationTests: XCTestCase {
         XCTAssertEqual(router.routes, [.routeToChallenge])
     }
 
+    func testGroupManagementTapRoutesToGroupManagement() async {
+        let router = FeedPaginationRouterMock()
+        let reactor = makeReactor(
+            feedRepository: FeedPaginationRepositoryMock(pages: []),
+            outputHandler: FeedOutputHandlerSpy(),
+            router: router
+        )
+        let groupManagementRouted = expectation(description: "group management routed")
+        router.onRoute = { route in
+            guard route == .routeToGroupManagement else { return }
+            groupManagementRouted.fulfill()
+        }
+
+        reactor.action.onNext(.didTapGroupManagement)
+
+        await fulfillment(of: [groupManagementRouted], timeout: 1)
+        XCTAssertEqual(router.routes, [.routeToGroupManagement])
+    }
+
     func testGroupMenuPresentLogsGroupSelectorClickWithGroupCount() async {
         let analyticsUseCase = FeedAnalyticsUseCaseSpy()
         let reactor = makeReactor(
@@ -808,6 +827,8 @@ private struct FeedPaginationGroupUseCaseMock: GroupUseCaseProtocol {
     }
 
     func exitGroup(groupId: Int) async throws {}
+
+    func updateGroupOrder(groupIds: [Int]) async throws {}
 }
 
 private actor FeedGroupUseCaseSequenceMock: GroupUseCaseProtocol {
@@ -829,6 +850,8 @@ private actor FeedGroupUseCaseSequenceMock: GroupUseCaseProtocol {
     }
 
     func exitGroup(groupId: Int) async throws {}
+
+    func updateGroupOrder(groupIds: [Int]) async throws {}
 }
 
 @MainActor

@@ -7,6 +7,7 @@
 
 public enum FeedRoute: Equatable {
     case addGroup
+    case routeToGroupManagement
     case routeToChallenge
     case routeToRecord(FeedRecordType)
     case routeToChat(groupId: Int, date: String, recordId: Int)

@@ -154,6 +154,9 @@ public final class FeedViewController: UIViewController, View {
                     },
                     onAddGroupTap: {
                         reactor.action.onNext(.didTapAddGroup)
+                    },
+                    onGroupManagementTap: {
+                        reactor.action.onNext(.didTapGroupManagement)
                     }
                 )
             }

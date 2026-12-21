@@ -117,6 +117,14 @@ extension FeedDemoCoordinator: FeedRouter {
             )
             alert.addAction(UIAlertAction(title: "확인", style: .default))
             navigationController.present(alert, animated: true)
+        case .routeToGroupManagement:
+            let alert = UIAlertController(
+                title: "FeedDemo",
+                message: "그룹 관리 화면은 Demo에서 mock 처리됩니다.",
+                preferredStyle: .alert
+            )
+            alert.addAction(UIAlertAction(title: "확인", style: .default))
+            navigationController.present(alert, animated: true)
         case .routeToChallenge:
             break
         case let .routeToRecord(recordType):

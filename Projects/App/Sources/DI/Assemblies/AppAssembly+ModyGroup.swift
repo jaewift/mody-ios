@@ -58,6 +58,21 @@ extension AppAssembly {
                     ) { [weak router] route in
                         router?.route(from: route)
                     }
+                },
+                makeGroupManagementFeature: { router, outputHandler in
+                    let shareGroupInviteUseCase: ShareGroupInviteUseCaseProtocol = resolver.resolve()
+                    let groupUseCase: GroupUseCaseProtocol = resolver.resolve()
+
+                    return GroupManagementFeature(
+                        groupUseCase: groupUseCase,
+                        shareGroupInviteUseCase: shareGroupInviteUseCase,
+                        router: { [weak router] route in
+                            router?.route(from: route)
+                        },
+                        output: { [weak outputHandler] output in
+                            outputHandler?.handle(output: output)
+                        }
+                    )
                 }
             )
         }

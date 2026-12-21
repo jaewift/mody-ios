@@ -20,6 +20,22 @@ extension MainCoordinator: ModyGroupRouter {
     }
 }
 
+@MainActor
+extension MainCoordinator: GroupManagementRouter {
+    public func route(from route: GroupManagementRoute) {
+        switch route {
+        case .back:
+            navigationController.popViewController(animated: true)
+        case .routeToGroupParticipate:
+            showModyGroup(
+                entryPoint: .groupSettings,
+                entrySource: .rejoin,
+                initialScreen: .participate()
+            )
+        }
+    }
+}
+
 extension MainCoordinator: ModyGroupOutputHandler {
     public func handle(output: ModyGroupOutput) {
         switch output {

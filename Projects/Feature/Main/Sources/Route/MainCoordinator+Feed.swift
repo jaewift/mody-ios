@@ -14,6 +14,12 @@ extension MainCoordinator: FeedRouter {
         switch route {
         case .addGroup:
             mainContainerViewController?.presentAddGroupAlert()
+        case .routeToGroupManagement:
+            let viewController = modyGroupBuilder.makeGroupManagementViewController(
+                router: self,
+                outputHandler: self
+            )
+            navigationController.pushViewController(viewController, animated: true)
         case .routeToChallenge:
             mainContainerViewController?.selectTab(.challenge)
         case .routeToRecord(let recordType):

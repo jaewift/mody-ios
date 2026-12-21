@@ -109,6 +109,7 @@ public final class FeedReactor: Reactor {
         case didTapMealRecordButton
         case didPresentGroupMenu
         case didTapAddGroup
+        case didTapGroupManagement
         case didTapNudgeButton
         case didSelectGroup(GroupModel)
 
@@ -211,6 +212,11 @@ public final class FeedReactor: Reactor {
             )
             Task { @MainActor [weak router] in
                 router?.route(from: .addGroup)
+            }
+            return .empty()
+        case .didTapGroupManagement:
+            Task { @MainActor [weak router] in
+                router?.route(from: .routeToGroupManagement)
             }
             return .empty()
         case .didTapNudgeButton:
