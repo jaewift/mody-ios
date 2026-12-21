@@ -30,4 +30,8 @@ public struct GroupUseCase: GroupUseCaseProtocol {
     public func exitGroup(groupId: Int) async throws {
         try await groupRepository.deleteGroup(groupId: groupId)
     }
+
+    public func updateGroupOrder(groupIds: [Int]) async throws {
+        try await groupRepository.updateGroupOrder(groupIds: groupIds)
+    }
 }

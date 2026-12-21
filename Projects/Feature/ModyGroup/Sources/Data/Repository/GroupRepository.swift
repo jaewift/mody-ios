@@ -49,6 +49,12 @@ public struct GroupRepository: GroupRepositoryProtocol {
         return result.toDomain()
     }
 
+    public func updateGroupOrder(groupIds: [Int]) async throws {
+        let request = GroupOrderUpdateRequest(groupIds: groupIds)
+        let endpoint = GroupEndpoint.putGroupOrder(request: request)
+        let _: CoreNetworkResponse<CoreNetworkEmptyResponse> = try await network.request(endpoint)
+    }
+
     public func deleteGroup(groupId: Int) async throws {
         let endpoint = GroupEndpoint.deleteGroup(groupId: groupId)
         let _: CoreNetworkResponse<CoreNetworkEmptyResponse> = try await network.request(endpoint)

@@ -28,6 +28,14 @@ enum GroupEndpoint {
         )
     }
 
+    static func putGroupOrder(request: GroupOrderUpdateRequest) -> CoreNetworkEndpoint {
+        CoreNetworkEndpoint(
+            path: "api/v1/groups/order",
+            method: .PUT,
+            bodyParameters: request
+        )
+    }
+
     static func deleteGroup(groupId: Int) -> CoreNetworkEndpoint {
         CoreNetworkEndpoint(
             path: "api/v1/groups/\(groupId)/members/me",

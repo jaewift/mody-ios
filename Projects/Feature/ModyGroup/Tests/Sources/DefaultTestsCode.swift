@@ -148,4 +148,5 @@ private struct ModyGroupUseCaseMock: GroupUseCaseProtocol {
     func joinGroup(code: String) async throws {}
     func getGroups() async throws -> [GroupModel] { [] }
     func exitGroup(groupId: Int) async throws {}
+    func updateGroupOrder(groupIds: [Int]) async throws {}
 }

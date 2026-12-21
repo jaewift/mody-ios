@@ -12,4 +12,5 @@ public protocol GroupRepositoryProtocol {
     func joinGroup(code: String) async throws
     func getGroups() async throws -> [GroupModel]
     func deleteGroup(groupId: Int) async throws
+    func updateGroupOrder(groupIds: [Int]) async throws
 }

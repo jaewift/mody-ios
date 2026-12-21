@@ -29,4 +29,6 @@ struct FeedDemoGroupUseCase: GroupUseCaseProtocol {
     }
 
     func exitGroup(groupId: Int) async throws {}
+
+    func updateGroupOrder(groupIds: [Int]) async throws {}
 }
