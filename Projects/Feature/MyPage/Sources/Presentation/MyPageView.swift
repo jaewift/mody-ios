@@ -90,7 +90,7 @@ private extension MyPageView {
             )
 
             settingsRow(
-                title: "그룹 설정",
+                title: "그룹 관리",
                 action: { store.send(.groupSettingsButtonTapped) },
                 hasDivider: true
             )

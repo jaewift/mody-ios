@@ -31,7 +31,7 @@ public struct GroupSettingsView: View {
     private var groupSettingBody: some View {
         VStack(spacing: 0) {
             MNavigationBar(
-                title: "그룹 설정",
+                title: "그룹 관리",
                 onBackTap: { store.send(.backButtonTapped) }
             )
 
