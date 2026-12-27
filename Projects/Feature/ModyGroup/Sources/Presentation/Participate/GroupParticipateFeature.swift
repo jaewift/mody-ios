@@ -46,7 +46,7 @@ public struct GroupParticipateFeature {
         var alertState = AlertFeature.State()
         
         var isParticipateButtonEnabled: Bool {
-            inviteCode.count == 8 && !isLoading
+            inviteCode.count == GroupInviteLink.inviteCodeLength && !isLoading
         }
         
         var isInviteCodeValid: Bool? {

@@ -16,19 +16,19 @@ import XCTest
 @MainActor
 final class GroupInviteTests: XCTestCase {
     func testParsesInviteCodeFromKakaoLinkQuery() throws {
-        let url = try XCTUnwrap(URL(string: "kakaoabc123://kakaolink?inviteCode=AB12CD34"))
+        let url = try XCTUnwrap(URL(string: "kakaoabc123://kakaolink?inviteCode=AB12CD"))
 
-        XCTAssertEqual(GroupInviteLink.inviteCode(from: url), "AB12CD34")
+        XCTAssertEqual(GroupInviteLink.inviteCode(from: url), "AB12CD")
     }
 
     func testParsesBareInviteCodeQuery() throws {
-        let url = try XCTUnwrap(URL(string: "kakaoabc123://kakaolink?AB12CD34"))
+        let url = try XCTUnwrap(URL(string: "kakaoabc123://kakaolink?AB12CD"))
 
-        XCTAssertEqual(GroupInviteLink.inviteCode(from: url), "AB12CD34")
+        XCTAssertEqual(GroupInviteLink.inviteCode(from: url), "AB12CD")
     }
 
     func testIgnoresKakaoLoginAndUnrelatedLinks() throws {
-        let loginURL = try XCTUnwrap(URL(string: "kakaoabc123://oauth?code=AB12CD34"))
+        let loginURL = try XCTUnwrap(URL(string: "kakaoabc123://oauth?code=AB12CD"))
         let otherURL = try XCTUnwrap(URL(string: "https://dev-mody.store/groups/1"))
 
         XCTAssertNil(GroupInviteLink.inviteCode(from: loginURL))
@@ -37,7 +37,7 @@ final class GroupInviteTests: XCTestCase {
 
     func testRejectsMalformedInviteCode() throws {
         let shortURL = try XCTUnwrap(URL(string: "kakaoabc123://kakaolink?inviteCode=AB12"))
-        let symbolURL = try XCTUnwrap(URL(string: "kakaoabc123://kakaolink?inviteCode=AB12CD3%21"))
+        let symbolURL = try XCTUnwrap(URL(string: "kakaoabc123://kakaolink?inviteCode=AB12C%21"))
         let emptyURL = try XCTUnwrap(URL(string: "kakaoabc123://kakaolink"))
 
         XCTAssertNil(GroupInviteLink.inviteCode(from: shortURL))
@@ -50,11 +50,24 @@ final class GroupInviteTests: XCTestCase {
             entryPoint: .main,
             entrySource: .inviteLink,
             showSignUpDoneContents: false,
-            initialScreen: .participate(inviteCode: "AB12CD34")
+            initialScreen: .participate(inviteCode: "AB12CD")
         )
 
-        XCTAssertEqual(state.groupParticipateState.inviteCode, "AB12CD34")
+        XCTAssertEqual(state.groupParticipateState.inviteCode, "AB12CD")
         XCTAssertTrue(state.groupParticipateState.isParticipateButtonEnabled)
+    }
+
+    func testParticipateButtonIsEnabledOnlyWithSixCharacterCode() {
+        let enabledStates = ["AB12C", "AB12CD", "AB12CD3", "AB12CD34"].map { code in
+            GroupParticipateFeature.State(
+                entrySource: .feed,
+                showSignUpDoneContents: false,
+                showsBackButton: false,
+                inviteCode: code
+            ).isParticipateButtonEnabled
+        }
+
+        XCTAssertEqual(enabledStates, [false, true, false, false])
     }
 
     func testParticipateScreenStartsEmptyWithoutInviteCode() {
@@ -93,7 +106,7 @@ final class GroupInviteTests: XCTestCase {
 }
 
 private struct GroupInviteUseCaseStub: GroupUseCaseProtocol {
-    func createGroup(name: String) async throws -> String { "ABCDEFGH" }
+    func createGroup(name: String) async throws -> String { "ABCDEF" }
     func joinGroup(code: String) async throws {}
     func getGroups() async throws -> [GroupModel] { [] }
     func exitGroup(groupId: Int) async throws {}

@@ -11,9 +11,9 @@ import Foundation
 public enum GroupInviteLink {
     private static let kakaoLinkHost = "kakaolink"
     private static let inviteCodeQueryName = "inviteCode"
-    private static let inviteCodeLength = 8
+    public static let inviteCodeLength = 6
 
-    /// 초대 링크가 아니거나 코드 형식(영문·숫자 8자리)이 맞지 않으면 nil입니다.
+    /// 초대 링크가 아니거나 코드 형식(영문·숫자 6자리)이 맞지 않으면 nil입니다.
     public static func inviteCode(from url: URL) -> String? {
         guard url.host == kakaoLinkHost,
               let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
