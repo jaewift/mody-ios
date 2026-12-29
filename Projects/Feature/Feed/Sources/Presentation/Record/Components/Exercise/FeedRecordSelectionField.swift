@@ -50,7 +50,7 @@ final class FeedRecordSelectionField: UIControl {
             customTextField.text = customText
         }
 
-        arrowImageView.image = (isExpanded ? UIImage.icArrowDown : UIImage.icArrowUp)
+        arrowImageView.image = (isExpanded ? UIImage.icArrowUp : UIImage.icArrowDown)
             .withRenderingMode(.alwaysTemplate)
 
         if isExpanded {
@@ -98,7 +98,7 @@ private extension FeedRecordSelectionField {
             for: [.editingDidBegin, .editingDidEnd]
         )
 
-        arrowImageView.image = UIImage.icArrowUp.withRenderingMode(.alwaysTemplate)
+        arrowImageView.image = UIImage.icArrowDown.withRenderingMode(.alwaysTemplate)
         arrowImageView.tintColor = .gray3
         arrowImageView.contentMode = .scaleAspectFit
 
