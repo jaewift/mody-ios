@@ -89,32 +89,13 @@ private extension GroupCreateView {
 
 private extension GroupCreateView {
     var titleSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            MText(
-                "그룹 이름을 정해볼까요?",
-                style: .h2,
-                color: .gray10,
-                alignment: .leading
+        MTitleSection("그룹 이름을 정해볼까요?") {
+            MRichText(
+                .init("친구들과 함께할 그룹의 이름이에요.\n", style: .b7, color: .gray6),
+                .init("최대 8명", style: .b5, color: .main0),
+                .init("까지 초대할 수 있어요!", style: .b7, color: .gray6)
             )
-
-            descriptionView
         }
-        .greedyWidth(.leading)
-    }
-
-    var descriptionView: some View {
-        (
-            Text("친구들과 함께할 그룹의 이름이에요.\n")
-                .font(ModyTypography.b7.token.swiftUIFont)
-                .foregroundStyle(Color.gray6)
-            + Text("최대 8명")
-                .font(ModyTypography.b5.token.swiftUIFont)
-                .foregroundStyle(Color.main0)
-            + Text("까지 초대할 수 있어요!")
-                .font(ModyTypography.b7.token.swiftUIFont)
-                .foregroundStyle(Color.gray6)
-        )
-        .greedyWidth(.leading)
     }
 }
 

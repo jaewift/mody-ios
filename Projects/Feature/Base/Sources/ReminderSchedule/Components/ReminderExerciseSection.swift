@@ -76,16 +76,10 @@ public struct ReminderExerciseSection: View {
 
 private extension ReminderExerciseSection {
     var exerciseDescription: some View {
-        (
-            Text("운동은 일주일에 ")
-                .font(ModyTypography.c2.token.swiftUIFont)
-                .foregroundStyle(Color.gray6)
-            + Text("최소 한 번")
-                .font(ModyTypography.b6.token.swiftUIFont)
-                .foregroundStyle(Color.sub)
-            + Text("은 해야해요!")
-                .font(ModyTypography.c2.token.swiftUIFont)
-                .foregroundStyle(Color.gray6)
+        MRichText(
+            .init("운동은 일주일에 ", style: .c2, color: .gray6),
+            .init("최소 한 번", style: .b6, color: .sub),
+            .init("은 해야해요!", style: .c2, color: .gray6)
         )
     }
 

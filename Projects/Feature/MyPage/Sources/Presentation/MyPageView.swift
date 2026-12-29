@@ -82,76 +82,29 @@ private extension MyPageView {
 private extension MyPageView {
     var settingsSection: some View {
         VStack(spacing: 0) {
-            settingsRow(
-                title: "알림 설정",
-                action: { store.send(.notificationSettingsButtonTapped) },
-                hasDivider: true
-            )
-
-            settingsRow(
-                title: "그룹 관리",
-                action: { store.send(.groupSettingsButtonTapped) },
-                hasDivider: true
-            )
-
-            settingsRow(
-                title: "문의 및 약관 확인",
-                action: { openSupportAndTermsURL() },
-                hasDivider: true
-            )
-
-            settingsRow(
-                title: "건강 데이터 연동 설정",
-                action: { store.send(.healthDataSettingsButtonTapped) },
-                hasDivider: true
-            )
-
-            settingsRow(
-                title: "공지사항",
-                action: { store.send(.noticeButtonTapped) },
-                hasDivider: true
-            )
-
-            settingsRow(
-                title: "모디에 의견 남기기",
-                action: { store.send(.feedbackButtonTapped) },
-                hasDivider: false
-            )
-        }
-    }
-
-    func settingsRow(
-        title: String,
-        action: @escaping () -> Void,
-        hasDivider: Bool
-    ) -> some View {
-        Button {
-            action()
-        } label: {
-            HStack(spacing: 0) {
-                MText(
-                    title,
-                    style: .b4,
-                    color: .gray9,
-                    alignment: .leading
-                )
-
-                Spacer()
-
-                Image.icRightArrow
-                    .resizable()
-                    .renderingMode(.template)
-                    .foregroundStyle(Color.gray4)
-                    .frame(width: 24, height: 24)
+            MMenuRow("알림 설정") {
+                store.send(.notificationSettingsButtonTapped)
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 20)
-            .overlay(alignment: .bottom) {
-                if hasDivider {
-                    MDivider()
-                }
+
+            MMenuRow("그룹 관리") {
+                store.send(.groupSettingsButtonTapped)
             }
-            .contentShape(Rectangle())
+
+            MMenuRow("문의 및 약관 확인") {
+                openSupportAndTermsURL()
+            }
+
+            MMenuRow("건강 데이터 연동 설정") {
+                store.send(.healthDataSettingsButtonTapped)
+            }
+
+            MMenuRow("공지사항") {
+                store.send(.noticeButtonTapped)
+            }
+
+            MMenuRow("모디에 의견 남기기", hasDivider: false) {
+                store.send(.feedbackButtonTapped)
+            }
         }
     }
 

@@ -22,46 +22,15 @@ struct ProfileAccountSections: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            accountActionRow(
-                title: "로그아웃",
-                color: .gray9,
-                hasDivider: true,
-                action: onLogout
-            )
+            MMenuRow("로그아웃", hasArrow: false, action: onLogout)
 
-            accountActionRow(
-                title: "탈퇴하기",
+            MMenuRow(
+                "탈퇴하기",
                 color: .systemError,
+                hasArrow: false,
                 hasDivider: false,
                 action: onDeleteAccount
             )
-        }
-    }
-}
-
-private extension ProfileAccountSections {
-    func accountActionRow(
-        title: String,
-        color: Color,
-        hasDivider: Bool,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            MText(
-                title,
-                style: .b4,
-                color: color,
-                alignment: .leading
-            )
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 24)
-            .padding(.vertical, 20)
-            .overlay(alignment: .bottom) {
-                if hasDivider {
-                    MDivider()
-                }
-            }
-            .contentShape(Rectangle())
         }
     }
 }

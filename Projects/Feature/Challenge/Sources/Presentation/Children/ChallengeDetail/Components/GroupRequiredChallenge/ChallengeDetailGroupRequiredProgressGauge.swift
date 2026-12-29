@@ -93,13 +93,10 @@ private extension ChallengeDetailGroupRequiredProgressGauge {
     }
 
     var percentageText: some View {
-        (
-            Text("\(Int(progress * 100))")
-                .font(ModyTypography.h1.token.swiftUIFont)
-            + Text("%")
-                .font(ModyTypography.b1.token.swiftUIFont)
+        MRichText(
+            .init("\(Int(progress * 100))", style: .h1, color: .gray10),
+            .init("%", style: .b1, color: .gray10)
         )
-        .foregroundStyle(Color.gray10)
         .contentTransition(.numericText(value: progress))
         .animation(.easeOut(duration: 0.8), value: progress)
     }

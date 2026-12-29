@@ -60,16 +60,15 @@ private extension GroupManagementView {
     var navigationBar: some View {
         MNavigationBar(
             title: "그룹 관리",
-            onBackTap: { store.send(.backButtonTapped) }
-        )
-        .overlay(alignment: .trailing) {
-            if store.canEditOrder {
-                textButton("순서 편집", color: .gray8) {
-                    store.send(.orderEditButtonTapped)
+            onBackTap: { store.send(.backButtonTapped) },
+            trailing: {
+                if store.canEditOrder {
+                    MNavigationBarTextButton("순서 편집") {
+                        store.send(.orderEditButtonTapped)
+                    }
                 }
-                .padding(.trailing, 24)
             }
-        }
+        )
     }
 
     var groupList: some View {
@@ -118,13 +117,13 @@ private extension GroupManagementView {
             )
 
             HStack(spacing: 0) {
-                textButton("취소", color: .gray6) {
+                MNavigationBarTextButton("취소", color: .gray6) {
                     store.send(.orderEditCancelTapped)
                 }
 
                 Spacer()
 
-                textButton("완료", color: .main) {
+                MNavigationBarTextButton("완료", color: .main) {
                     store.send(.orderEditDoneTapped)
                 }
             }
@@ -158,18 +157,6 @@ private extension GroupManagementView {
                 }
             }
         )
-    }
-
-    func textButton(
-        _ title: String,
-        color: Color,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            MText(title, style: .b7, color: color)
-                .padding(.vertical, 12)
-                .contentShape(Rectangle())
-        }
     }
 
     var copiedMessage: some View {

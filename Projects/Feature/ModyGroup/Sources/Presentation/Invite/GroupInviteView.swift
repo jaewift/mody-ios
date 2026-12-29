@@ -67,23 +67,10 @@ private extension GroupInviteView {
 
 private extension GroupInviteView {
     var titleSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            MText(
-                "그룹에 함께할 친구를\n초대해보세요!",
-                style: .h2,
-                color: .gray10,
-                lineLimit: 2,
-                alignment: .leading
-            )
-
-            MText(
-                "코드를 클릭해 복사하거나 카카오톡으로 공유하세요.",
-                style: .b7,
-                color: .gray6,
-                alignment: .leading
-            )
-        }
-        .greedyWidth(.leading)
+        MTitleSection(
+            "그룹에 함께할 친구를\n초대해보세요!",
+            description: "코드를 클릭해 복사하거나 카카오톡으로 공유하세요."
+        )
     }
 }
 

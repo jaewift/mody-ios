@@ -75,24 +75,18 @@ private extension ChallengeDetailGroupRequiredStepCountSection {
     }
 
     func currentStepCountText(_ stepCount: Int) -> some View {
-        (
-            Text(stepCount.formatted())
-                .font(ModyTypography.b5.token.swiftUIFont)
-            + Text("보")
-                .font(ModyTypography.c1.token.swiftUIFont)
+        MRichText(
+            .init(stepCount.formatted(), style: .b5, color: .main0),
+            .init("보", style: .c1, color: .main0)
         )
-        .foregroundStyle(Color.main0)
         .contentTransition(.numericText(value: Double(stepCount)))
         .animation(.easeInOut(duration: 0.22), value: stepCount)
     }
 
     func targetStepCountText(_ stepCount: Int) -> some View {
-        (
-            Text(stepCount.formatted())
-                .font(ModyTypography.c1.token.swiftUIFont)
-            + Text("보")
-                .font(ModyTypography.c3.token.swiftUIFont)
+        MRichText(
+            .init(stepCount.formatted(), style: .c1, color: .gray10),
+            .init("보", style: .c3, color: .gray10)
         )
-        .foregroundStyle(Color.gray10)
     }
 }

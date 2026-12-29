@@ -10,8 +10,11 @@ struct CommonComponentsDemo: View {
                 smallButtons
                 MDivider()
                 chips
+                titleSection
             }
             .padding(16)
+
+            listRows
         }
         .navigationTitle("Common Components")
         .navigationBarTitleDisplayMode(.inline)
@@ -19,6 +22,31 @@ struct CommonComponentsDemo: View {
 }
 
 private extension CommonComponentsDemo {
+    var titleSection: some View {
+        MTitleSection("Title") {
+            MRichText(
+                .init("Plain ", style: .b7, color: .gray6),
+                .init("Emphasis", style: .b5, color: .main0)
+            )
+        }
+    }
+
+    var listRows: some View {
+        VStack(spacing: 0) {
+            MNavigationBar(
+                title: "Trailing Button",
+                trailing: { MNavigationBarTextButton("Save") {} }
+            )
+            MMenuRow("Menu Row") {}
+            MMenuRow("Without Arrow", color: .systemError, hasArrow: false) {}
+            MListRow {
+                MText("List Row", style: .b3)
+            } accessory: {
+                MSmallButton("Action", style: .gray) {}
+            }
+        }
+    }
+
     var ctaButtons: some View {
         VStack(spacing: 12) {
             MCTAButton("Primary") {}

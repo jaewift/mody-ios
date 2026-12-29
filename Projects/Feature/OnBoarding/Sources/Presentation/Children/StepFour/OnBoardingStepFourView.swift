@@ -59,14 +59,7 @@ public struct OnBoardingStepFourView: View {
 
 private extension OnBoardingStepFourView {
     var titleText: some View {
-        MText(
-            "식사와 운동 알림을\n언제 드릴까요?",
-            style: .h2,
-            color: .gray10,
-            lineLimit: 2,
-            alignment: .leading
-        )
-        .greedyWidth(.leading)
+        MTitleSection("식사와 운동 알림을\n언제 드릴까요?")
     }
 }
 

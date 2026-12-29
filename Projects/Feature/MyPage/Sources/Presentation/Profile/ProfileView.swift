@@ -121,47 +121,18 @@ private extension ProfileView {
 
 private extension ProfileView {
     var profileNavigationBar: some View {
-        HStack(spacing: 0) {
-            arrowLeftButton
-
-            MText(
-                "프로필 설정",
-                style: .b6,
-                color: .gray9,
-                alignment: .leading
-            )
-            .padding(.leading, 4)
-
-            Spacer()
-
-            Button {
-                store.send(.saveButtonTapped)
-            } label: {
-                MText(
-                    "저장",
-                    style: .b5,
-                    color: .sub
-                )
+        MNavigationBar(
+            title: "프로필 설정",
+            onBackTap: {
+                isNameFieldFocused = false
+                store.send(.backButtonTapped)
+            },
+            trailing: {
+                MNavigationBarTextButton("저장", style: .b5, color: .sub) {
+                    store.send(.saveButtonTapped)
+                }
             }
-            .vPadding(13)
-        }
-        .padding(.horizontal, 24)
-        .navigationBarBackButtonHidden()
-        .background(Color.systemWhite)
-    }
-
-    var arrowLeftButton: some View {
-        Button {
-            isNameFieldFocused = false
-            store.send(.backButtonTapped)
-        } label: {
-            Image.icLeftArrow
-                .resizable()
-                .scaledToFit()
-                .frame(width: 24, height: 24)
-                .foregroundStyle(Color.gray8)
-        }
-        .padding(.vertical, 12)
+        )
     }
 }
 

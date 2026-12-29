@@ -70,13 +70,9 @@ private extension ChallengeStreakStatusSection {
     }
 
     func streakDaysText(_ allMemberRecordedDays: Int) -> some View {
-        (
-            Text("\(allMemberRecordedDays)")
-                .font(ModyTypography.h1.token.swiftUIFont)
-            + Text("일째")
-                .font(ModyTypography.h1.token.swiftUIFont)
+        MRichText(
+            .init("\(allMemberRecordedDays)일째", style: .h1, color: .gray9)
         )
-        .foregroundStyle(Color.gray9)
         .lineLimit(1)
     }
 }

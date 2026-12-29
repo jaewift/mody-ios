@@ -66,7 +66,7 @@ private extension NoticeListView {
         Button {
             store.send(.noticeTapped(noticeId: notice.noticeId))
         } label: {
-            HStack(spacing: 12) {
+            MListRow(hasDivider: true) {
                 VStack(alignment: .leading, spacing: 4) {
                     MText(
                         notice.title,
@@ -82,21 +82,10 @@ private extension NoticeListView {
                         alignment: .leading
                     )
                 }
-
-                Spacer(minLength: 0)
-
-                Image.icRightArrow
-                    .resizable()
-                    .renderingMode(.template)
-                    .foregroundStyle(Color.gray4)
-                    .frame(width: 24, height: 24)
+                .padding(.trailing, 16)
+            } accessory: {
+                MListRowArrow()
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 20)
-            .overlay(alignment: .bottom) {
-                MDivider()
-            }
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

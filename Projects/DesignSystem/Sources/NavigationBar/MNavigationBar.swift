@@ -7,25 +7,28 @@
 
 import SwiftUI
 
-public struct MNavigationBar: View {
+public struct MNavigationBar<Trailing: View>: View {
     private let hasExitButton: Bool
     private let title: String?
     private let image: Image?
     private let onBackTap: (() -> Void)?
     private let onExitTap: (() -> Void)?
+    private let trailing: Trailing
 
     public init(
         hasExitButton: Bool = false,
         title: String? = nil,
         image: Image? = nil,
         onBackTap: (() -> Void)? = nil,
-        onExitTap: (() -> Void)? = nil
+        onExitTap: (() -> Void)? = nil,
+        @ViewBuilder trailing: () -> Trailing
     ) {
         self.hasExitButton = hasExitButton
         self.title = title
         self.image = image
         self.onBackTap = onBackTap
         self.onExitTap = onExitTap
+        self.trailing = trailing()
     }
 
     public var body: some View {
@@ -56,6 +59,8 @@ public struct MNavigationBar: View {
             
             Spacer()
 
+            trailing
+
             if hasExitButton {
                 navigationButton(
                     image: .icMultiple,
@@ -67,6 +72,25 @@ public struct MNavigationBar: View {
         .hPadding(24)
         .navigationBarBackButtonHidden()
         .background(Color.systemWhite)
+    }
+}
+
+public extension MNavigationBar where Trailing == EmptyView {
+    init(
+        hasExitButton: Bool = false,
+        title: String? = nil,
+        image: Image? = nil,
+        onBackTap: (() -> Void)? = nil,
+        onExitTap: (() -> Void)? = nil
+    ) {
+        self.init(
+            hasExitButton: hasExitButton,
+            title: title,
+            image: image,
+            onBackTap: onBackTap,
+            onExitTap: onExitTap,
+            trailing: { EmptyView() }
+        )
     }
 }
 

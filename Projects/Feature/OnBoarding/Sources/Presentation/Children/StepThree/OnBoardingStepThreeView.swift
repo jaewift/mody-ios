@@ -38,22 +38,10 @@ public struct OnBoardingStepThreeView: View {
 
 private extension OnBoardingStepThreeView {
     var titleText: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            MText(
-                "체중을 입력해주세요",
-                style: .h2,
-                color: .gray10,
-                alignment: .leading
-            )
-            
-            MText(
-                "현재 체중과 목표 체중이 필요해요.",
-                style: .b7,
-                color: .gray6,
-                alignment: .leading
-            )
-        }
-        .greedyWidth(.leading)
+        MTitleSection(
+            "체중을 입력해주세요",
+            description: "현재 체중과 목표 체중이 필요해요."
+        )
     }
 }
 
@@ -138,16 +126,10 @@ private extension OnBoardingStepThreeView {
         weightDifference: Int,
         suffix: String
     ) -> some View {
-        (
-            Text("목표까지 ")
-                .font(ModyTypography.c1.token.swiftUIFont)
-                .foregroundStyle(Color.gray6)
-            + Text("\(weightDifference)kg")
-                .font(ModyTypography.b6.token.swiftUIFont)
-                .foregroundStyle(Color.sub)
-            + Text(suffix)
-                .font(ModyTypography.c1.token.swiftUIFont)
-                .foregroundStyle(Color.gray6)
+        MRichText(
+            .init("목표까지 ", style: .c1, color: .gray6),
+            .init("\(weightDifference)kg", style: .b6, color: .sub),
+            .init(suffix, style: .c1, color: .gray6)
         )
     }
 }

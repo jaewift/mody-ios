@@ -31,22 +31,10 @@ public struct OnBoardingStepTwoView: View {
 
 private extension OnBoardingStepTwoView {
     var titleText: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            MText(
-                "생년월일을 입력해주세요",
-                style: .h2,
-                color: .gray10,
-                alignment: .leading
-            )
-
-            MText(
-                "한국나이로 14세 이상부터 사용할 수 있어요!",
-                style: .b7,
-                color: .gray6,
-                alignment: .leading
-            )
-        }
-        .greedyWidth(.leading)
+        MTitleSection(
+            "생년월일을 입력해주세요",
+            description: "한국나이로 14세 이상부터 사용할 수 있어요!"
+        )
     }
 }
 

@@ -12,7 +12,10 @@ struct OnBoardingPermissionView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                OnBoardingPermissionDescription()
+                MTitleSection(
+                    "MODY를 이용하기 위해\n다음 접근 권한 허용이 필요해요",
+                    description: "선택 권한을 허용하지 않아도 사용할 수 있어요.\n해당 기능을 이용할 때 다시 요청드릴게요."
+                )
                     .padding(.top, 72)
 
                 permissionRows

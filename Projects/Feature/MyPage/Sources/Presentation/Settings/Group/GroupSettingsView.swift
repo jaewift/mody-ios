@@ -54,7 +54,7 @@ private extension GroupSettingsView {
         _ group: GroupModel,
         showsDivider: Bool
     ) -> some View {
-        HStack(spacing: 0) {
+        MListRow(hasDivider: showsDivider) {
             HStack(spacing: 4) {
                 MText(
                     group.name,
@@ -70,17 +70,8 @@ private extension GroupSettingsView {
                     alignment: .leading
                 )
             }
-
-            Spacer()
-
+        } accessory: {
             exitButton(groupID: group.groupId)
-        }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 20)
-        .overlay(alignment: .bottom) {
-            if showsDivider {
-                MDivider()
-            }
         }
     }
 

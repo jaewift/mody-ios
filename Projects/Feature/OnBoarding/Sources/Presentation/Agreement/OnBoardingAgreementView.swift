@@ -41,7 +41,10 @@ struct OnBoardingAgreementView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                OnBoardingAgreementHeader()
+                MTitleSection(
+                    "필수 약관에 동의해주세요",
+                    description: "MODY를 시작하려면 약관 동의가 필요해요."
+                )
 
                 OnBoardingAgreementList(
                     isAllAccepted: isAllAccepted,

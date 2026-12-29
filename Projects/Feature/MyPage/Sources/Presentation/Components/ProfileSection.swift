@@ -82,16 +82,10 @@ private extension ProfileSection {
     }
 
     func joinedDaysText(daysWithMody: Int) -> some View {
-        (
-            Text("모디와 함께한지 ")
-                .font(ModyTypography.b7.token.swiftUIFont)
-                .foregroundStyle(Color.gray5)
-            + Text("\(daysWithMody)일")
-                .font(ModyTypography.b5.token.swiftUIFont)
-                .foregroundStyle(Color.main0)
-            + Text("째")
-                .font(ModyTypography.b7.token.swiftUIFont)
-                .foregroundStyle(Color.gray5)
+        MRichText(
+            .init("모디와 함께한지 ", style: .b7, color: .gray5),
+            .init("\(daysWithMody)일", style: .b5, color: .main0),
+            .init("째", style: .b7, color: .gray5)
         )
         .lineLimit(1)
     }

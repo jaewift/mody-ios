@@ -134,7 +134,10 @@ private extension NotificationSettingsView {
         needDivider: Bool = false,
         onTap: @escaping (Bool) -> Void
     ) -> some View {
-        HStack(spacing: 0) {
+        MListRow(
+            height: contents == nil ? 68 : 89,
+            hasDivider: needDivider
+        ) {
             VStack(alignment: .leading, spacing: 0) {
                 MText(
                     title,
@@ -153,9 +156,7 @@ private extension NotificationSettingsView {
                     .padding(.top, 4)
                 }
             }
-
-            Spacer()
-
+        } accessory: {
             Toggle(
                 "",
                 isOn: Binding(
@@ -165,14 +166,6 @@ private extension NotificationSettingsView {
             )
             .labelsHidden()
             .disabled(!store.isNotificationPermissionGranted)
-        }
-        .height(contents == nil ? 68 : 89)
-        .padding(.horizontal, 24)
-        .frame(maxWidth: .infinity)
-        .overlay(alignment: .bottom) {
-            if needDivider {
-                MDivider()
-            }
         }
     }
 }

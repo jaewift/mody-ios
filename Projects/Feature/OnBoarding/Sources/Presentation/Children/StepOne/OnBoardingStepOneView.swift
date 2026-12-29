@@ -35,14 +35,7 @@ public struct OnBoardingStepOneView: View {
 
 private extension OnBoardingStepOneView {
     var titleText: some View {
-        MText(
-            "모디에서 불리고 싶은\n이름을 알려주세요",
-            style: .h2,
-            color: .gray10,
-            lineLimit: 2,
-            alignment: .leading
-        )
-        .greedyWidth(.leading)
+        MTitleSection("모디에서 불리고 싶은\n이름을 알려주세요")
     }
 
     var nicknameTextField: some View {

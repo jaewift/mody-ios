@@ -100,17 +100,14 @@ private extension GroupParticipateView {
 
 private extension GroupParticipateView {
     var titleSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            MText(
-                store.showSignUpDoneContents ? "회원가입 완료!" : "그룹 참여하기",
-                style: .h2,
-                color: .gray10,
-                alignment: .leading
-            )
-            
+        MTitleSection(store.showSignUpDoneContents ? "회원가입 완료!" : "그룹 참여하기") {
             VStack(alignment: .leading, spacing: 0) {
-                descriptionView
-                
+                MRichText(
+                    .init(prefixContents, style: .b7, color: .gray6),
+                    .init("모디", style: .b5, color: .main0),
+                    .init("에서", style: .b7, color: .gray6)
+                )
+
                 MText(
                     "건강한 다이어트 습관을 길러보세요!",
                     style: .b7,
@@ -118,21 +115,6 @@ private extension GroupParticipateView {
                 )
             }
         }
-        .greedyWidth(.leading)
-    }
-    
-    var descriptionView: some View {
-        (
-            Text(prefixContents)
-                .font(ModyTypography.b7.token.swiftUIFont)
-                .foregroundStyle(Color.gray6)
-            + Text("모디")
-                .font(ModyTypography.b5.token.swiftUIFont)
-                .foregroundStyle(Color.main0)
-            + Text("에서")
-                .font(ModyTypography.b7.token.swiftUIFont)
-                .foregroundStyle(Color.gray6)
-        )
     }
     
     var prefixContents: String {
