@@ -33,7 +33,7 @@ struct GroupManagementMenuSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            GroupCardInfoView(group: group)
+            GroupInfoView(group: group)
                 .padding(.bottom, 16)
 
             menuRow("그룹 코드 복사", hasDivider: true, action: onCopyCodeTap)

@@ -40,9 +40,7 @@ struct IllustratedPopupView: View {
             contentsView
             buttonView
         }
-        .background(Color.systemWhite)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .hPadding(36)
+        .mPopupCard()
     }
 }
 

@@ -5,6 +5,7 @@
 //  Created by Jaewift on 12/21/26.
 //
 
+import Base
 import CommonDomain
 import DesignSystem
 import SwiftUI
@@ -55,7 +56,7 @@ private extension GroupOrderEditList {
         let isDragging = draggingGroupID == group.groupId
 
         return HStack(spacing: 0) {
-            GroupCardInfoView(group: group)
+            GroupInfoView(group: group)
 
             Spacer(minLength: 8)
 

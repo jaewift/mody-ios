@@ -49,7 +49,7 @@ public struct ProfileView: View {
                 onDismiss: { store.send(.photoCaptureCancelled) }
             ) {
                 if let source = store.photoCaptureSource {
-                    ProfileCameraCaptureView(
+                    CameraCaptureView(
                         source: source,
                         cameraCaptureBuilder: cameraCaptureBuilder,
                         onEvent: { store.send(.cameraCaptureEventReceived($0)) },

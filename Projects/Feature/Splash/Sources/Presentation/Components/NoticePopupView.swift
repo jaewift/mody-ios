@@ -83,9 +83,7 @@ private extension NoticePopupView {
             .padding(.horizontal, 18)
             .padding(.bottom, 20)
         }
-        .background(Color.systemWhite)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .hPadding(36)
+        .mPopupCard()
     }
 
     var contentsText: some View {

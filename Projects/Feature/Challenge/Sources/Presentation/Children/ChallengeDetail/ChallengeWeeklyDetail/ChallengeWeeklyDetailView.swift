@@ -51,7 +51,7 @@ struct ChallengeWeeklyDetailView: View {
             }
             .fullScreenCover(isPresented: $store.isCameraPresented) {
                 if let source = store.photoCaptureSource {
-                    ChallengeWeeklyCameraCaptureView(
+                    CameraCaptureView(
                         source: source,
                         cropAspectRatio: CGSize(width: 1, height: 1),
                         cameraCaptureBuilder: cameraCaptureBuilder,

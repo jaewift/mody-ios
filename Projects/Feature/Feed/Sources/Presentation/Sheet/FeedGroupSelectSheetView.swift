@@ -5,6 +5,7 @@
 //  Created by 김동준 on 7/14/26.
 //
 
+import Base
 import SwiftUI
 import CommonDomain
 import DesignSystem
@@ -94,7 +95,7 @@ private extension FeedGroupSelectSheetView {
             onGroupSelect(group)
         } label: {
             HStack(spacing: 0) {
-                groupInfo(group)
+                GroupInfoView(group: group)
                 Spacer()
 
                 if isSelected {
@@ -104,44 +105,7 @@ private extension FeedGroupSelectSheetView {
             .padding(.horizontal, 12)
             .padding(.vertical, 16)
             .frame(maxWidth: .infinity)
-            .background(isSelected ? Color.main4 : Color.gray1)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-            .overlay {
-                if isSelected {
-                    RoundedRectangle(cornerRadius: 10)
-                        .strokeBorder(Color.main, lineWidth: 2)
-                }
-            }
-        }
-    }
-
-    func groupInfo(_ group: GroupModel) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            groupTitle(group)
-
-            MText(
-                "그룹코드 \(group.code)",
-                style: .c2,
-                color: .gray6,
-                alignment: .leading
-            )
-        }
-    }
-
-    func groupTitle(_ group: GroupModel) -> some View {
-        HStack(spacing: 4) {
-            MText(
-                group.name,
-                style: .b3,
-                color: .gray10,
-                alignment: .leading
-            )
-
-            MText(
-                "그룹",
-                style: .c2,
-                color: .gray5
-            )
+            .mSelectionCard(isSelected: isSelected)
         }
     }
 }

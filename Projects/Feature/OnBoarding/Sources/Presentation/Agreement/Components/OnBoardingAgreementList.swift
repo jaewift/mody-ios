@@ -73,11 +73,7 @@ private extension OnBoardingAgreementList {
             onAllAgreementTapped()
         } label: {
             HStack(spacing: 8) {
-                Image.icCheck
-                    .resizable()
-                    .renderingMode(.template)
-                    .frame(width: 24, height: 24)
-                    .foregroundStyle(isAllAccepted ? Color.main0 : Color.gray4)
+                MCheckIcon(isChecked: isAllAccepted)
                 
                 MText(
                     "전체 동의",

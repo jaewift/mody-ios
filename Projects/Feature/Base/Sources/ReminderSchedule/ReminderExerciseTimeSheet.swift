@@ -34,17 +34,13 @@ public struct ReminderExerciseTimeSheet: View {
         VStack(spacing: 0) {
             Spacer()
 
-            DatePicker(
-                "",
+            MWheelDatePicker(
                 selection: $date,
-                displayedComponents: [.hourAndMinute]
+                displayedComponents: [.hourAndMinute],
+                locale: locale,
+                calendar: calendar,
+                timeZone: timeZone
             )
-            .datePickerStyle(.wheel)
-            .labelsHidden()
-            .environment(\.locale, locale)
-            .environment(\.calendar, calendar)
-            .environment(\.timeZone, timeZone)
-            .frame(height: 145)
 
             Spacer()
 

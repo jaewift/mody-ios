@@ -25,10 +25,7 @@ struct MainAddGroupAlertView: View {
 
     var body: some View {
         ZStack {
-            Color.systemBlack
-                .opacity(0.6)
-                .contentShape(Rectangle())
-                .onTapGesture(perform: onDismiss)
+            MDimmedView(onTap: onDismiss)
 
             VStack(spacing: 12) {
                 alertButton(
@@ -46,9 +43,7 @@ struct MainAddGroupAlertView: View {
             .vPadding(24)
             .hPadding(24)
             .greedyWidth()
-            .background(Color.systemWhite)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .hPadding(36)
+            .mPopupCard()
         }
         .ignoresSafeArea()
     }

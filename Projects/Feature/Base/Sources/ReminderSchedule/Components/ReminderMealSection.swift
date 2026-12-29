@@ -94,17 +94,9 @@ private extension ReminderMealSection {
                     color: isSkipped ? .gray10 : .gray5
                 )
                 
-                checkImage(isSkipped)
+                MCheckIcon(isChecked: isSkipped, uncheckedColor: .gray5, size: 20)
             }
         }
-    }
-    
-    func checkImage(_ isSkipped: Bool) -> some View {
-        Image.icCheck
-            .resizable()
-            .renderingMode(.template)
-            .foregroundStyle(isSkipped ? Color.main0 : Color.gray5)
-            .frame(width: 20, height: 20)
     }
 }
 

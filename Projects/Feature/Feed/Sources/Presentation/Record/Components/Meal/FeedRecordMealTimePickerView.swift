@@ -5,6 +5,7 @@
 //  Created by 김동준 on 7/16/26.
 //
 
+import DesignSystem
 import SwiftUI
 import Util
 
@@ -24,17 +25,13 @@ struct FeedRecordMealTimePickerView: View {
     }
 
     var body: some View {
-        DatePicker(
-            "",
+        MWheelDatePicker(
             selection: $date,
-            displayedComponents: [.hourAndMinute]
+            displayedComponents: [.hourAndMinute],
+            locale: locale,
+            calendar: calendar,
+            timeZone: calendar.timeZone
         )
-        .datePickerStyle(.wheel)
-        .labelsHidden()
-        .environment(\.locale, locale)
-        .environment(\.calendar, calendar)
-        .environment(\.timeZone, calendar.timeZone)
-        .frame(height: 145)
         .clipped()
         .onChange(of: date) { _, newValue in
             onDateChanged(newValue)

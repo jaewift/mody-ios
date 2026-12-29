@@ -57,9 +57,7 @@ public struct MAlertContentView: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 28)
         .greedyWidth()
-        .background(Color.systemWhite)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .hPadding(36)
+        .mPopupCard()
     }
 }
 

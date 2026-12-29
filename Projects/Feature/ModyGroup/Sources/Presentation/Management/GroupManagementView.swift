@@ -85,7 +85,7 @@ private extension GroupManagementView {
 
     func groupCard(_ group: GroupModel) -> some View {
         HStack(spacing: 0) {
-            GroupCardInfoView(group: group)
+            GroupInfoView(group: group)
 
             Spacer(minLength: 8)
 

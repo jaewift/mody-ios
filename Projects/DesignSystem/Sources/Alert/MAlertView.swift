@@ -31,14 +31,10 @@ public struct MAlertView: View {
 
     public var body: some View {
         ZStack {
-            Color.systemBlack
-                .opacity(0.6)
-                .ignoresSafeArea()
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    guard dismissOnBackgroundTap else { return }
-                    onDismiss()
-                }
+            MDimmedView {
+                guard dismissOnBackgroundTap else { return }
+                onDismiss()
+            }
 
             MAlertContentView(
                 title: title,

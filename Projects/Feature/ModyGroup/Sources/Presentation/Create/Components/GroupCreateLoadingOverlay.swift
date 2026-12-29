@@ -11,9 +11,7 @@ import SwiftUI
 struct GroupCreateLoadingOverlay: View {
     var body: some View {
         ZStack {
-            Color.systemBlack
-                .opacity(0.6)
-                .ignoresSafeArea()
+            MDimmedView()
 
             loadingCard
         }

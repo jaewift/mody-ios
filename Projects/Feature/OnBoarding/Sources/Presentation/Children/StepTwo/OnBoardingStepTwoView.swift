@@ -40,17 +40,13 @@ private extension OnBoardingStepTwoView {
 
 private extension OnBoardingStepTwoView {
     var datePicker: some View {
-        DatePicker(
-            "",
+        MWheelDatePicker(
             selection: $store.birthDate,
             in: store.selectableDateRange,
-            displayedComponents: [.date]
+            displayedComponents: [.date],
+            locale: store.locale,
+            calendar: store.calendar,
+            timeZone: store.timeZone
         )
-        .datePickerStyle(.wheel)
-        .labelsHidden()
-        .environment(\.locale, store.locale)
-        .environment(\.calendar, store.calendar)
-        .environment(\.timeZone, store.timeZone)
-        .frame(height: 145)
     }
 }

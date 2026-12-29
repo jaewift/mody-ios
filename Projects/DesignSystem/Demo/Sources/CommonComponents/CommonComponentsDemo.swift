@@ -10,6 +10,7 @@ struct CommonComponentsDemo: View {
                 smallButtons
                 MDivider()
                 chips
+                selectionCards
                 titleSection
                 MEmptyView(
                     image: .imgFeedEmpty,
@@ -29,6 +30,17 @@ struct CommonComponentsDemo: View {
 }
 
 private extension CommonComponentsDemo {
+    var selectionCards: some View {
+        HStack(spacing: 12) {
+            ForEach([true, false], id: \.self) { isSelected in
+                MCheckIcon(isChecked: isSelected)
+                    .padding(16)
+                    .greedyWidth()
+                    .mSelectionCard(isSelected: isSelected)
+            }
+        }
+    }
+
     var titleSection: some View {
         MTitleSection("Title") {
             MRichText(

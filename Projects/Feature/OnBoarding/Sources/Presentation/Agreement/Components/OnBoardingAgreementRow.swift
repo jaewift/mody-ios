@@ -30,11 +30,7 @@ struct OnBoardingAgreementRow: View {
         HStack(spacing: 0) {
             Button(action: onAgreementTapped) {
                 HStack(spacing: 8) {
-                    Image.icCheck
-                        .resizable()
-                        .renderingMode(.template)
-                        .foregroundStyle(isAccepted ? Color.main0 : Color.gray4)
-                        .frame(width: 24, height: 24)
+                    MCheckIcon(isChecked: isAccepted)
 
                     MText(
                         title,

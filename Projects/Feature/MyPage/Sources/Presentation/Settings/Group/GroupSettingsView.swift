@@ -55,21 +55,7 @@ private extension GroupSettingsView {
         showsDivider: Bool
     ) -> some View {
         MListRow(hasDivider: showsDivider) {
-            HStack(spacing: 4) {
-                MText(
-                    group.name,
-                    style: .b3,
-                    color: .gray9,
-                    alignment: .leading
-                )
-
-                MText(
-                    "그룹",
-                    style: .c2,
-                    color: .gray5,
-                    alignment: .leading
-                )
-            }
+            GroupNameView(name: group.name, color: .gray9)
         } accessory: {
             exitButton(groupID: group.groupId)
         }

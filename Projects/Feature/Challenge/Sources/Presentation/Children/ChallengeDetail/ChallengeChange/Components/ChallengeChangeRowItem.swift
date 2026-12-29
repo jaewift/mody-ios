@@ -33,16 +33,7 @@ struct ChallengeChangeRowItem: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(challenge.selected ? Color.main4 : .gray1)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay {
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(
-                        challenge.selected ? Color.main : .clear,
-                        lineWidth: 2
-                    )
-            }
-            .contentShape(RoundedRectangle(cornerRadius: 12))
+            .mSelectionCard(isSelected: challenge.selected)
         }
         .disabled(challenge.completed || challenge.selected)
     }
