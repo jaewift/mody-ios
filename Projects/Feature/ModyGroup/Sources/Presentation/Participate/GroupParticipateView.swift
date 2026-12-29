@@ -153,14 +153,7 @@ private extension GroupParticipateView {
     }
     
     var participateButton: some View {
-        MButton(
-            "그룹 참여하기",
-            style: store.isParticipateButtonEnabled ? .primary : .gray,
-            isDisabled: !store.isParticipateButtonEnabled,
-            horizontalPadding: 0,
-            verticalPadding: 13,
-            maxWidth: .infinity
-        ) {
+        MCTAButton("그룹 참여하기", isEnabled: store.isParticipateButtonEnabled) {
             isCodeFieldFocused = false
             store.send(.participateButtonTapped)
         }
@@ -186,13 +179,7 @@ private extension GroupParticipateView {
                 color: .gray7
             )
 
-            MButton(
-                "새로운 그룹 만들기",
-                style: .black,
-                horizontalPadding: 0,
-                verticalPadding: 13,
-                maxWidth: .infinity
-            ) {
+            MCTAButton("새로운 그룹 만들기", style: .black) {
                 store.send(.createButtonTapped)
             }
         }

@@ -77,8 +77,7 @@ private extension GroupManagementMenuSheet {
         }
         .overlay(alignment: .bottom) {
             if hasDivider {
-                Color.gray1
-                    .frame(height: 1)
+                MDivider()
             }
         }
     }

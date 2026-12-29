@@ -37,14 +37,7 @@ struct FeedbackView: View {
             contentEditor
                 .padding(.top, 20)
 
-            MButton(
-                "의견 보내기",
-                style: store.canSend ? .primary : .gray,
-                isDisabled: !store.canSend,
-                horizontalPadding: 0,
-                verticalPadding: 13,
-                maxWidth: .infinity
-            ) {
+            MCTAButton("의견 보내기", isEnabled: store.canSend) {
                 isEditorFocused = false
                 store.send(.sendButtonTapped)
             }

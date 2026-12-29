@@ -79,25 +79,14 @@ private extension GroupSettingsView {
         .padding(.vertical, 20)
         .overlay(alignment: .bottom) {
             if showsDivider {
-                Color.gray1
-                    .frame(height: 1)
+                MDivider()
             }
         }
     }
 
     func exitButton(groupID: Int) -> some View {
-        Button {
+        MSmallButton("그룹 나가기", style: .gray) {
             store.send(.exitButtonTapped(groupID: groupID))
-        } label: {
-            MText(
-                "그룹 나가기",
-                style: .c1,
-                color: .systemWhite
-            )
-            .vPadding(7)
-            .hPadding(12)
-            .background(Color.gray3)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
         }
     }
 }

@@ -29,6 +29,10 @@ private struct DesignSystemDemoHomeView: View {
                     ButtonDemo()
                 }
 
+                NavigationLink("CTA / Small Button / Chip / Divider") {
+                    CommonComponentsDemo()
+                }
+
                 NavigationLink("NavigationBar") {
                     NavigationBarDemo()
                 }

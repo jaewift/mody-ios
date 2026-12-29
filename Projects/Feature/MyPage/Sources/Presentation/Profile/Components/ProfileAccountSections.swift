@@ -58,8 +58,7 @@ private extension ProfileAccountSections {
             .padding(.vertical, 20)
             .overlay(alignment: .bottom) {
                 if hasDivider {
-                    Color.gray1
-                        .frame(height: 1)
+                    MDivider()
                 }
             }
             .contentShape(Rectangle())

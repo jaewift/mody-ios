@@ -44,10 +44,8 @@ private extension HealthDataSettingsView {
 
             Spacer()
 
-            MButton(
+            MCTAButton(
                 "건강 데이터 설정하러 가기",
-                verticalPadding: 13,
-                maxWidth: .infinity,
                 action: openHealthApp
             )
             .padding(.horizontal, 24)

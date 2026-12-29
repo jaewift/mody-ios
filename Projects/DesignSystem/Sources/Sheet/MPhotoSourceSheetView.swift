@@ -27,9 +27,7 @@ public struct MPhotoSourceSheetView: View {
                 action: onCameraTap
             )
 
-            Rectangle()
-                .fill(Color.gray1)
-                .frame(height: 1)
+            MDivider()
                 .padding(.horizontal, 24)
 
             sourceButton(

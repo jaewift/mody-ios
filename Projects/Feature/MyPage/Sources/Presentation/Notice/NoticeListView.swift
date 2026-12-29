@@ -94,9 +94,7 @@ private extension NoticeListView {
             .padding(.horizontal, 24)
             .padding(.vertical, 20)
             .overlay(alignment: .bottom) {
-                Rectangle()
-                    .fill(Color.gray1)
-                    .frame(height: 1)
+                MDivider()
             }
             .contentShape(Rectangle())
         }

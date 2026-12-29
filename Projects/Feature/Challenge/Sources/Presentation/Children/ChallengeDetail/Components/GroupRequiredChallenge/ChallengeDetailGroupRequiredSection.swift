@@ -51,9 +51,7 @@ struct ChallengeDetailGroupRequiredSection: View {
             )
             .padding(.top, 16)
 
-            Color.gray2
-                .height(1)
-                .greedyWidth()
+            MDivider(color: .gray2)
                 .hPadding(24)
                 .padding(.top, 20)
                 .padding(.bottom, 24)

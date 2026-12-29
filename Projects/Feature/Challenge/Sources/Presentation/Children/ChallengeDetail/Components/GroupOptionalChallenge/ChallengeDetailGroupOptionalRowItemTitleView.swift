@@ -53,18 +53,10 @@ private extension ChallengeDetailGroupOptionalRowItemTitleView {
     }
     
     func chipView(isComplete: Bool, remainingDays: Int) -> some View {
-        let textColor: Color = isComplete ? Color.gray10 : Color.systemWhite
-        let backgroundColor: Color = isComplete ? Color.main : Color.gray9
-        
-        return MText(
+        MChip(
             chipTitle(isComplete: isComplete, remainingDays: remainingDays),
-            style: .c2,
-            color: textColor
+            style: isComplete ? .highlight : .dark
         )
-        .padding(.horizontal, 8)
-        .padding(.vertical, 2)
-        .background(backgroundColor)
-        .clipShape(Capsule())
     }
 
     func chipTitle(isComplete: Bool, remainingDays: Int) -> String {

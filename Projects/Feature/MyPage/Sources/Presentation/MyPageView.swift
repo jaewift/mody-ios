@@ -68,8 +68,7 @@ private extension MyPageView {
                 .padding(.top, 28)
                 .padding(.horizontal, 24)
 
-                Color.gray1
-                    .frame(height: 6)
+                MDivider(thickness: MDivider.sectionThickness)
                     .padding(.top, 20)
 
                 settingsSection
@@ -149,9 +148,7 @@ private extension MyPageView {
             .padding(.vertical, 20)
             .overlay(alignment: .bottom) {
                 if hasDivider {
-                    Rectangle()
-                        .fill(Color.gray1)
-                        .frame(height: 1)
+                    MDivider()
                 }
             }
             .contentShape(Rectangle())

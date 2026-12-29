@@ -105,15 +105,7 @@ private extension ChallengeChangeRowItem {
 
 private extension ChallengeChangeRowItem {
     var completedChip: some View {
-        MText(
-            "완료",
-            style: .c2,
-            color: .gray10
-        )
-        .padding(.horizontal, 8)
-        .padding(.vertical, 2)
-        .background(Color.main)
-        .clipShape(Capsule())
+        MChip("완료")
     }
 
     var title: String {

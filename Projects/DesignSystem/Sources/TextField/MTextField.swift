@@ -101,9 +101,7 @@ private extension MTextField {
         }
         .overlay(alignment: .bottom) {
             if !hasStroke {
-                Rectangle()
-                    .fill(currentUnderlineColor)
-                    .frame(height: 1)
+                MDivider(color: currentUnderlineColor)
             }
         }
     }

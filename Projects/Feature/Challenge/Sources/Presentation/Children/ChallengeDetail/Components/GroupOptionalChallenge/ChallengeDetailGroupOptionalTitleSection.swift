@@ -34,18 +34,6 @@ struct ChallengeDetailGroupOptionalTitleSection: View {
 
 private extension ChallengeDetailGroupOptionalTitleSection {
     var groupOptionalChip: some View {
-        MText(
-            "그룹 선택 챌린지",
-            style: .c1,
-            color: .gray8
-        )
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(Color.main3)
-        .clipShape(Capsule())
-        .overlay {
-            Capsule()
-                .stroke(Color.main0, lineWidth: 1)
-        }
+        MChip("그룹 선택 챌린지", style: .outlined)
     }
 }

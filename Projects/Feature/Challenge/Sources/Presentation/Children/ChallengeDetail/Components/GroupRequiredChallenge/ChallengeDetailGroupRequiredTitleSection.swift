@@ -42,19 +42,7 @@ struct ChallengeDetailGroupRequiredTitleSection: View {
 
 private extension ChallengeDetailGroupRequiredTitleSection {
     var requiredChallengeChip: some View {
-        MText(
-            "그룹 필수 챌린지",
-            style: .c1,
-            color: .gray8
-        )
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(Color.main3)
-        .clipShape(Capsule())
-        .overlay {
-            Capsule()
-                .stroke(Color.main0, lineWidth: 1)
-        }
+        MChip("그룹 필수 챌린지", style: .outlined)
     }
 
     @ViewBuilder
@@ -96,19 +84,7 @@ private extension ChallengeDetailGroupRequiredTitleSection {
 
 private extension ChallengeDetailGroupRequiredTitleSection {
     var changeButton: some View {
-        Button {
-            changeAction()
-        } label: {
-            MText(
-                "챌린지 변경",
-                style: .c1,
-                color: .systemWhite
-            )
-            .hPadding(12)
-            .vPadding(7)
-            .background(Color.gray9)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+        MSmallButton("챌린지 변경", style: .dark, action: changeAction)
             .disabled(status == nil)
-        }
     }
 }

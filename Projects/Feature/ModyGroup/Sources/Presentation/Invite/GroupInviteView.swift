@@ -116,25 +116,18 @@ private extension GroupInviteView {
             }
         }
         .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(Color.gray2)
-                .frame(height: 1)
+            MDivider(color: .gray2)
         }
     }
 }
 
 private extension GroupInviteView {
     var shareButton: some View {
-        MButton(
-            "카카오톡으로 공유하기",
-            style: .black,
-            isDisabled: store.isLoading,
-            horizontalPadding: 0,
-            verticalPadding: 13,
-            maxWidth: .infinity
-        ) {
+        MCTAButton("카카오톡으로 공유하기", style: .black) {
             store.send(.shareButtonTapped)
         }
+        // 로딩 중에는 버튼 색을 유지한 채 탭만 막습니다.
+        .disabled(store.isLoading)
     }
 
     var copyMessageView: some View {
@@ -148,13 +141,7 @@ private extension GroupInviteView {
     }
 
     var doneButton: some View {
-        MButton(
-            "완료",
-            style: .primary,
-            horizontalPadding: 0,
-            verticalPadding: 13,
-            maxWidth: .infinity
-        ) {
+        MCTAButton("완료") {
             isCodeFieldFocused = false
             store.send(.doneButtonTapped)
         }

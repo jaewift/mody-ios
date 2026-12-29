@@ -71,9 +71,7 @@ private extension NoticeDetailView {
                 .padding(.horizontal, 24)
                 .padding(.vertical, 20)
 
-                Rectangle()
-                    .fill(Color.gray1)
-                    .frame(height: 1)
+                MDivider()
 
                 MText(
                     notice.content,

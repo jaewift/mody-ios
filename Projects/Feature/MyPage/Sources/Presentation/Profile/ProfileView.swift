@@ -104,8 +104,7 @@ private extension ProfileView {
                             .padding(.top, 32)
                     }
 
-                    Color.gray1
-                        .frame(height: 6)
+                    MDivider(thickness: MDivider.sectionThickness)
                         .padding(.top, 20)
 
                     ProfileAccountSections(

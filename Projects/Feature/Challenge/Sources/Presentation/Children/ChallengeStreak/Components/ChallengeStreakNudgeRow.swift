@@ -118,36 +118,20 @@ private extension ChallengeStreakNudgeRow {
     }
 
     var nudgeButton: some View {
-        Button(action: onNudgeButtonTapped) {
-            HStack(spacing: 2) {
-                Image.icFinger
-                    .resizable()
-                    .frame(width: 20, height: 20)
-
-                MText(
-                    "콕 찌르기",
-                    style: .c1,
-                    color: .gray10
-                )
-            }
-            .vPadding(7)
-            .hPadding(8)
-            .background(Color.main)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
-        }
+        MSmallButton(
+            "콕 찌르기",
+            leadingIcon: .icFinger,
+            action: onNudgeButtonTapped
+        )
     }
 
     func disabledButton(title: String) -> some View {
-        Button(action: onNudgeButtonTapped) {
-            MText(
-                title,
-                style: .c1,
-                color: .systemWhite
-            )
-            .frame(width: 88, height: 34)
-            .background(Color.gray3)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
-        }
+        MSmallButton(
+            title,
+            style: .gray,
+            width: .fixed(88),
+            action: onNudgeButtonTapped
+        )
         .disabled(true)
     }
 }

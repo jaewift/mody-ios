@@ -61,12 +61,7 @@ public struct NotificationSettingsView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     if !store.isNotificationPermissionGranted {
-                        MButton(
-                            "설정으로 가기",
-                            style: .black,
-                            verticalPadding: 13,
-                            maxWidth: .infinity
-                        ) {
+                        MCTAButton("설정으로 가기", style: .black) {
                             openAppSettings()
                         }
                         .padding(24)
@@ -176,8 +171,7 @@ private extension NotificationSettingsView {
         .frame(maxWidth: .infinity)
         .overlay(alignment: .bottom) {
             if needDivider {
-                Color.gray1
-                    .height(1)
+                MDivider()
             }
         }
     }
@@ -226,14 +220,7 @@ private extension NotificationSettingsView {
     }
 
     var saveButton: some View {
-        MButton(
-            "저장하기",
-            style: store.isSaveButtonEnabled ? .primary : .gray,
-            isDisabled: !store.isSaveButtonEnabled,
-            horizontalPadding: 0,
-            verticalPadding: 13,
-            maxWidth: .infinity
-        ) {
+        MCTAButton("저장하기", isEnabled: store.isSaveButtonEnabled) {
             store.send(.saveButtonTapped)
         }
         .padding(.horizontal, 24)

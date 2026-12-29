@@ -26,15 +26,7 @@ struct ChallengeWeeklyDetailHeader: View {
                 )
                 .greedyWidth(.leading)
 
-                MText(
-                    remainingDaysTitle(detail.remainingDays),
-                    style: .c2,
-                    color: .gray10
-                )
-                .padding(.horizontal, 8)
-                .padding(.vertical, 2)
-                .background(Color.main)
-                .clipShape(Capsule())
+                MChip(remainingDaysTitle(detail.remainingDays))
             }
 
             MText(

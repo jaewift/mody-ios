@@ -98,15 +98,7 @@ private extension FeedGroupSelectSheetView {
                 Spacer()
 
                 if isSelected {
-                    MText(
-                        "현재 보는 중",
-                        style: .c2,
-                        color: .gray10
-                    )
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 2)
-                    .background(Color.main)
-                    .clipShape(Capsule())
+                    MChip("현재 보는 중")
                 }
             }
             .padding(.horizontal, 12)
@@ -173,15 +165,9 @@ private extension FeedGroupSelectSheetView {
     }
 
     var addGroupButton: some View {
-        MButton(
+        MCTAButton(
             "그룹 추가하기",
-            style: .primary,
-            horizontalPadding: 0,
-            verticalPadding: 13,
-            maxWidth: .infinity,
             trailingIcon: Image.icPlus,
-            trailingIconSize: .init(width: 18, height: 18),
-            trailingIconColor: .gray10,
             action: onAddGroupTap
         )
     }

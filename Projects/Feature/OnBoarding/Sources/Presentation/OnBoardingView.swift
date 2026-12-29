@@ -39,13 +39,9 @@ public struct OnBoardingView: View {
             stepBody
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            MButton(
+            MCTAButton(
                 store.buttonTitle,
-                style: store.isNextButtonEnabled ? .primary : .gray,
-                isDisabled: !store.isNextButtonEnabled,
-                horizontalPadding: 0,
-                verticalPadding: 13,
-                maxWidth: .infinity
+                isEnabled: store.isNextButtonEnabled
             ) {
                 store.send(.nextButtonTapped)
             }

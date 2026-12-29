@@ -31,13 +31,7 @@ struct TargetWeightView: View {
             .padding(.top, 36)
             .padding(.bottom, 28)
 
-            MButton(
-                "변경 완료",
-                style: .primary,
-                horizontalPadding: 0,
-                verticalPadding: 13,
-                maxWidth: .infinity
-            ) {
+            MCTAButton("변경 완료") {
                 store.send(.changeButtonTapped)
             }
             .padding(.horizontal, 24)

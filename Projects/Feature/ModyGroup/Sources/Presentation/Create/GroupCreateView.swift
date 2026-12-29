@@ -132,14 +132,7 @@ private extension GroupCreateView {
     }
 
     var nextButton: some View {
-        MButton(
-            "다음으로",
-            style: store.isNextButtonEnabled ? .primary : .gray,
-            isDisabled: !store.isNextButtonEnabled,
-            horizontalPadding: 0,
-            verticalPadding: 13,
-            maxWidth: .infinity
-        ) {
+        MCTAButton("다음으로", isEnabled: store.isNextButtonEnabled) {
             isNameFieldFocused = false
             store.send(.nextButtonTapped)
         }

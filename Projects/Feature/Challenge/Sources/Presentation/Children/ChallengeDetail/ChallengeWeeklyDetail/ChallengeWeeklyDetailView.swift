@@ -112,13 +112,10 @@ private extension ChallengeWeeklyDetailView {
                     .padding(.bottom, 20)
                 }
 
-                MButton(
+                MCTAButton(
                     "SNS에 공유하기",
-                    style: store.isShareButtonDisabled ? .gray : .black,
-                    isDisabled: store.isShareButtonDisabled,
-                    horizontalPadding: 0,
-                    verticalPadding: 13,
-                    maxWidth: .infinity
+                    style: .black,
+                    isEnabled: !store.isShareButtonDisabled
                 ) {
                     store.send(.snsShareButtonTapped)
                 }

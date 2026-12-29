@@ -48,12 +48,7 @@ public struct ReminderExerciseTimeSheet: View {
 
             Spacer()
 
-            MButton(
-                "확인",
-                style: .primary,
-                verticalPadding: 13,
-                maxWidth: .infinity
-            ) {
+            MCTAButton("확인") {
                 onConfirmTapped()
             }
             .padding(.horizontal, 24)

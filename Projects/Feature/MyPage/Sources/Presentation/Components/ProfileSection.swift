@@ -97,19 +97,7 @@ private extension ProfileSection {
     }
 
     var profileButton: some View {
-        Button {
-            onProfileButtonTapped()
-        } label: {
-            MText(
-                "프로필 변경",
-                style: .c1,
-                color: .systemWhite,
-            )
-            .hPadding(12)
-            .vPadding(7)
-            .background(Color.gray3)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
-        }
-        .disabled(userInfo == nil)
+        MSmallButton("프로필 변경", style: .gray, action: onProfileButtonTapped)
+            .disabled(userInfo == nil)
     }
 }

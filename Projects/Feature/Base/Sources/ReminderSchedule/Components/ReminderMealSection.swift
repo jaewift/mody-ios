@@ -132,9 +132,7 @@ private extension ReminderMealSection {
             .padding(.leading, 8)
             .padding(.vertical, 12)
             .overlay(alignment: .bottom) {
-                Rectangle()
-                    .fill(Color.gray2)
-                    .frame(height: 1)
+                MDivider(color: .gray2)
             }
         }
         .animation(.easeInOut(duration: 0.18), value: isExpanded)

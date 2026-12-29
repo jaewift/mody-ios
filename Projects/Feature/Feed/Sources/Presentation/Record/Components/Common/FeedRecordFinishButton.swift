@@ -13,13 +13,9 @@ struct FeedRecordFinishButtonView: View {
     let onTap: () -> Void
 
     var body: some View {
-        MButton(
+        MCTAButton(
             "작성 완료",
-            style: isEnabled ? .primary : .gray,
-            isDisabled: !isEnabled,
-            horizontalPadding: 0,
-            verticalPadding: 13,
-            maxWidth: .infinity,
+            isEnabled: isEnabled,
             action: onTap
         )
     }

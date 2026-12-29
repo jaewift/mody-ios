@@ -24,14 +24,7 @@ struct WeightRecordView: View {
                 .padding(.top, 36)
                 .padding(.bottom, 28)
 
-            MButton(
-                "기록 완료",
-                style: store.isRecordButtonDisabled ? .gray : .primary,
-                isDisabled: store.isRecordButtonDisabled,
-                horizontalPadding: 0,
-                verticalPadding: 13,
-                maxWidth: .infinity
-            ) {
+            MCTAButton("기록 완료", isEnabled: !store.isRecordButtonDisabled) {
                 store.send(.recordButtonTapped)
             }
             .padding(.horizontal, 24)
