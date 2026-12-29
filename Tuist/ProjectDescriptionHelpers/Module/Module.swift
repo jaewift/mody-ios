@@ -59,7 +59,6 @@ public enum MicroFeatureModule {
     case FirebaseService
     case CoreNetwork
     case CoreKeyChainStorage
-    case SignUpDone
     case MyPage
     case Challenge
     case Feed
@@ -94,7 +93,6 @@ public enum MicroFeatureModule {
         case .Main: "Projects/Feature/Main"
         case .Challenge: "Projects/Feature/Challenge"
         case .MyPage: "Projects/Feature/MyPage"
-        case .SignUpDone: "Projects/Feature/SignUpDone"
         case .CoreKeyChainStorage: "Projects/Core/CoreKeyChainStorage"
         case .CoreNetwork: "Projects/Core/CoreNetwork"
         case .FirebaseService: "Projects/Core/FirebaseService"

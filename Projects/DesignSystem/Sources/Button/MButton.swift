@@ -73,30 +73,6 @@ public struct MButton: View {
     }
 }
 
-private extension MButton {
-    var currentBackgroundColor: Color {
-        switch style {
-        case .primary:
-            return .main
-        case .gray:
-            return .gray2
-        case .black:
-            return .gray10
-        }
-    }
-
-    var currentTextColor: Color {
-        switch style {
-        case .primary:
-            return .gray10
-        case .gray:
-            return .gray5
-        case .black:
-            return .systemWhite
-        }
-    }
-}
-
 private extension View {
     func optionalForegroundStyle(_ color: Color?) -> some View {
         modifier(OptionalForegroundStyleModifier(color: color))

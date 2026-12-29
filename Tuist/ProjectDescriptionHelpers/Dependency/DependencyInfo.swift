@@ -134,12 +134,6 @@ public let dependencyInfo: DependencyInfo = DependencyInfo(
                 .module(.Util)
             ]
         ),
-        .SignUpDone: .init(
-            implementation: [
-                .external(.ComposableArchitecture),
-                .module(.Base)
-            ]
-        ),
         .ModyGroup: .init(
             interface: [
                 .module(.CommonDomain)
