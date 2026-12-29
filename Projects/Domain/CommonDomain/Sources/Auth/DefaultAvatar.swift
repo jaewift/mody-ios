@@ -16,4 +16,9 @@ public enum DefaultAvatar: CaseIterable, Equatable, Sendable {
     public static func random() -> Self {
         allCases.randomElement() ?? .poutBlack
     }
+
+    /// 프로필 이미지가 없는 멤버에게 항상 같은 기본 아바타를 배정합니다.
+    public static func assigned(toMemberID memberID: Int) -> Self {
+        allCases[Int(memberID.magnitude % UInt(allCases.count))]
+    }
 }

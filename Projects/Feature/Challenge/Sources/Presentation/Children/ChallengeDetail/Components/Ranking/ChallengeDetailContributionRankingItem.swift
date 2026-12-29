@@ -11,6 +11,7 @@ import CoreModyImageInterface
 import DesignSystem
 import Foundation
 import SwiftUI
+import Util
 
 struct ChallengeDetailContributionRankingItem: View {
     enum Layout {
@@ -66,22 +67,6 @@ private extension ChallengeDetailContributionRankingItem {
     }
 
 
-    var profileImageURL: URL? {
-        guard let ranking else { return nil }
-
-        let trimmedURLString = ranking.profileImageUrl
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedURLString.isEmpty else { return nil }
-
-        if let url = URL(string: trimmedURLString) {
-            return url
-        }
-
-        return trimmedURLString
-            .addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)
-            .flatMap(URL.init(string:))
-    }
-
     var avatarStroke: (color: Color, width: CGFloat)? {
         guard case .podium = layout,
               let ranking else {
@@ -121,25 +106,20 @@ private extension ChallengeDetailContributionRankingItem {
         }
     }
     
-    @ViewBuilder
     func avatar(size: CGFloat) -> some View {
-        if ranking != nil {
-            RemoteAvatarView(
-                imageURL: profileImageURL,
-                defaultAvatar: .smileLight,
-                width: size,
-                height: size,
-                imageLoader: imageLoader
-            )
-            .overlay {
-                if let avatarStroke {
-                    Circle()
-                        .strokeBorder(avatarStroke.color, lineWidth: avatarStroke.width)
-                }
+        RemoteAvatarView(
+            imageURL: URL(remoteImageString: ranking?.profileImageUrl),
+            defaultAvatar: .smileLight,
+            width: size,
+            height: size,
+            isLoading: ranking == nil,
+            imageLoader: imageLoader
+        )
+        .overlay {
+            if let avatarStroke {
+                Circle()
+                    .strokeBorder(avatarStroke.color, lineWidth: avatarStroke.width)
             }
-        } else {
-            SkeletonView(width: size, height: size)
-                .clipShape(Circle())
         }
     }
     

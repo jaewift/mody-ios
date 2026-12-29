@@ -5,12 +5,15 @@
 //  Created by 김동준 on 7/16/26.
 //
 
+import Base
 import ComposableArchitecture
 import CommonDomain
 import DesignSystem
 import SwiftUI
 
 struct WeightRecordView: View {
+    private static let sheetHeight: CGFloat = 503
+
     @Bindable private var store: StoreOf<WeightRecordFeature>
     @FocusState private var isDateFieldFocused: Bool
 
@@ -31,12 +34,7 @@ struct WeightRecordView: View {
 
             Spacer()
         }
-        .presentationDetents([
-            .height(max(0, 503 - DeviceSizeManager.shared.bottomSafeAreaInset))
-        ])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(36)
-        .background(Color.systemWhite)
+        .sheetStyle(totalHeight: Self.sheetHeight)
     }
 }
 

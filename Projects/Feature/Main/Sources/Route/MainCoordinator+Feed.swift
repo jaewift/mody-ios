@@ -103,20 +103,12 @@ extension MainCoordinator: FeedOutputHandler {
 
 private extension MainCoordinator {
     func showFeedErrorAlert(_ error: NetworkError) {
-        let title: String
-        let contents: String
-        if case let .serverError(_, _, fallback) = error {
-            title = fallback.title
-            contents = fallback.message
-        } else {
-            title = error.title
-            contents = error.message
-        }
+        let displayError = error.displayError
 
         mainContainerViewController?.showAlert(
             configuration: MainAlertConfiguration(
-                title: title,
-                contents: contents
+                title: displayError.title,
+                contents: displayError.message
             )
         )
     }

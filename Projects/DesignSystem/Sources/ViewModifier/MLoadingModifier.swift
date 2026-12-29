@@ -19,11 +19,7 @@ struct MLoadingModifier: ViewModifier {
             content
 
             if isPresent {
-                ZStack {
-                    MLoadingIndicatorView()
-                }
-                .greedyFrame()
-                .background(Color.black.opacity(0.6))
+                MLoadingOverlayView()
             }
         }
     }

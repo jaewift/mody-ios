@@ -47,15 +47,7 @@ struct ChallengeWeeklyDetailView: View {
                     onCameraTap: { store.send(.cameraSourceTapped) },
                     onGalleryTap: { store.send(.gallerySourceTapped) }
                 )
-                .presentationDetents([
-                    .height(max(
-                        0,
-                        200 - DeviceSizeManager.shared.bottomSafeAreaInset
-                    ))
-                ])
-                .presentationDragIndicator(.visible)
-                .presentationCornerRadius(36)
-                .background(Color.systemWhite)
+                .sheetStyle(totalHeight: MPhotoSourceSheetView.sheetHeight)
             }
             .fullScreenCover(isPresented: $store.isCameraPresented) {
                 if let source = store.photoCaptureSource {

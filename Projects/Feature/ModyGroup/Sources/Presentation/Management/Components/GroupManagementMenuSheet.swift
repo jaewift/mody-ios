@@ -5,14 +5,13 @@
 //  Created by Jaewift on 12/21/26.
 //
 
+import Base
 import CommonDomain
 import DesignSystem
 import SwiftUI
 
 /// 그룹 카드의 더보기 버튼을 누르면 뜨는 바텀시트입니다.
 struct GroupManagementMenuSheet: View {
-    private static let cornerRadius: CGFloat = 36
-
     private let group: GroupModel
     private let onCopyCodeTap: () -> Void
     private let onKakaoShareTap: () -> Void
@@ -50,10 +49,7 @@ struct GroupManagementMenuSheet: View {
             contentHeight = height
         }
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(Color.systemWhite)
-        .presentationDetents([.height(contentHeight)])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(Self.cornerRadius)
+        .sheetStyle(height: contentHeight)
     }
 }
 

@@ -11,6 +11,7 @@ import CoreModyImageInterface
 import DesignSystem
 import Foundation
 import SwiftUI
+import Util
 
 struct ChallengeDetailGroupOptionalRowItemContentsView: View {
     private let challenge: CurrentWeeklyChallenge?
@@ -83,8 +84,8 @@ private extension ChallengeDetailGroupOptionalRowItemContentsView {
         return HStack(spacing: -14) {
             ForEach(participants, id: \.memberId) { participant in
                 RemoteAvatarView(
-                    imageURL: profileImageURL(participant),
-                    defaultAvatar: defaultAvatar(participant),
+                    imageURL: URL(remoteImageString: participant.profileImageUrl),
+                    defaultAvatar: .assigned(toMemberID: participant.memberId),
                     width: 32,
                     height: 32,
                     imageLoader: imageLoader
@@ -119,28 +120,6 @@ private extension ChallengeDetailGroupOptionalRowItemContentsView {
                     }
             }
         }
-    }
-
-    func profileImageURL(_ participant: CurrentWeeklyChallengeParticipant) -> URL? {
-        guard let profileImageURL = participant.profileImageUrl?
-            .trimmingCharacters(in: .whitespacesAndNewlines),
-              !profileImageURL.isEmpty else {
-            return nil
-        }
-
-        if let url = URL(string: profileImageURL) {
-            return url
-        }
-
-        return profileImageURL
-            .addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)
-            .flatMap(URL.init(string:))
-    }
-
-    func defaultAvatar(_ participant: CurrentWeeklyChallengeParticipant) -> DefaultAvatar {
-        let avatars = DefaultAvatar.allCases
-        let index = Int(participant.memberId.magnitude % UInt(avatars.count))
-        return avatars[index]
     }
 
     func participantDescription(_ challenge: CurrentWeeklyChallenge) -> String {

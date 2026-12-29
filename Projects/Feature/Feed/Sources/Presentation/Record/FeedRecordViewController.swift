@@ -26,7 +26,7 @@ public final class FeedRecordViewController: UIViewController, ReactorKit.View {
     var cameraContainerViewController: UIViewController?
     
     var recordFailureAlertHostingController: UIHostingController<MAlertView>?
-    var recordLoadingHostingController: UIHostingController<AnyView>?
+    var recordLoadingHostingController: UIHostingController<MLoadingOverlayView>?
 
     public init(
         reactor: FeedRecordReactor,

@@ -34,20 +34,15 @@ struct ProfileSection: View {
 }
 
 private extension ProfileSection {
-    @ViewBuilder
     var profileAvatar: some View {
-        if userInfo == nil {
-            SkeletonView(width: 50, height: 50)
-                .clipShape(Circle())
-        } else {
-            RemoteAvatarView(
-                imageURL: imageURL,
-                defaultAvatar: defaultAvatar,
-                width: 50,
-                height: 50,
-                imageLoader: imageLoader
-            )
-        }
+        RemoteAvatarView(
+            imageURL: imageURL,
+            defaultAvatar: defaultAvatar,
+            width: 50,
+            height: 50,
+            isLoading: userInfo == nil,
+            imageLoader: imageLoader
+        )
     }
 
     @ViewBuilder

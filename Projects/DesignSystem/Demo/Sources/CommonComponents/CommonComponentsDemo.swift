@@ -11,6 +11,13 @@ struct CommonComponentsDemo: View {
                 MDivider()
                 chips
                 titleSection
+                MEmptyView(
+                    image: .imgFeedEmpty,
+                    title: "Empty Title",
+                    description: "Empty Description",
+                    action: .init("Action") {}
+                )
+                .greedyWidth()
             }
             .padding(16)
 
@@ -65,7 +72,7 @@ private extension CommonComponentsDemo {
                 MSmallButton("Fixed", style: .gray, width: .fixed(88)) {}
             }
 
-            MSmallButton("Fill", style: .dark, width: .fill) {}
+            MSmallButton("Fill", style: .dark, size: .medium, width: .fill) {}
         }
     }
 

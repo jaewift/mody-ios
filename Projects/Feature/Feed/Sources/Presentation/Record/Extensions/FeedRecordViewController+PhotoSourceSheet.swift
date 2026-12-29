@@ -5,6 +5,7 @@
 //  Created by 김동준 on 7/15/26.
 //
 
+import Base
 import UIKit
 import SwiftUI
 import DesignSystem
@@ -41,17 +42,11 @@ private extension FeedRecordViewController {
         viewController.modalPresentationStyle = .pageSheet
 
         if let sheetPresentationController = viewController.sheetPresentationController {
-            let identifier = UISheetPresentationController.Detent.Identifier("photoSource")
-            let totalHeight: CGFloat = 200
             let bottomInset = view.window?.safeAreaInsets.bottom ?? view.safeAreaInsets.bottom
 
-            sheetPresentationController.detents = [
-                .custom(identifier: identifier) { _ in
-                    max(0, totalHeight - bottomInset)
-                }
-            ]
-            sheetPresentationController.prefersGrabberVisible = true
-            sheetPresentationController.preferredCornerRadius = 36
+            sheetPresentationController.applySheetStyle(identifier: "photoSource") { _ in
+                max(0, MPhotoSourceSheetView.sheetHeight - bottomInset)
+            }
             sheetPresentationController.delegate = self
         }
 

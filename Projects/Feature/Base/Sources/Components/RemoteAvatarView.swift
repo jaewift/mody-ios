@@ -21,8 +21,10 @@ public struct RemoteAvatarView: View {
     private let width: CGFloat
     private let height: CGFloat
     private let hasStroke: Bool
+    private let isLoading: Bool
     private let imageRequest: RemoteImageRequest?
 
+    /// - Parameter isLoading: 멤버 정보를 아직 받지 못했으면 `true`로 두어 스켈레톤을 보여줍니다.
     public init(
         imageURL: URL?,
         localImage: UIImage? = nil,
@@ -30,6 +32,7 @@ public struct RemoteAvatarView: View {
         width: CGFloat,
         height: CGFloat,
         hasStroke: Bool = false,
+        isLoading: Bool = false,
         imageLoader: RemoteImageLoading
     ) {
         self.imageLoader = imageLoader
@@ -38,9 +41,10 @@ public struct RemoteAvatarView: View {
         self.width = width
         self.height = height
         self.hasStroke = hasStroke
+        self.isLoading = isLoading
 
         let maximumPixelSize = max(width, height) * UIScreen.main.scale
-        if let imageURL, maximumPixelSize.isFinite, maximumPixelSize > 0 {
+        if !isLoading, let imageURL, maximumPixelSize.isFinite, maximumPixelSize > 0 {
             self.imageRequest = RemoteImageRequest(
                 url: imageURL,
                 variantIdentifier: "remote-avatar",
@@ -53,7 +57,9 @@ public struct RemoteAvatarView: View {
 
     public var body: some View {
         Group {
-            if let localImage {
+            if isLoading {
+                skeleton
+            } else if let localImage {
                 Image(uiImage: localImage)
                     .resizable()
                     .scaledToFill()
@@ -65,8 +71,7 @@ public struct RemoteAvatarView: View {
                         .scaledToFill()
 
                 case .empty, .loading:
-                    SkeletonView(width: width, height: height)
-                        .clipShape(Circle())
+                    skeleton
 
                 case .failure:
                     defaultAvatarImage
@@ -91,6 +96,11 @@ public struct RemoteAvatarView: View {
 }
 
 private extension RemoteAvatarView {
+    var skeleton: some View {
+        SkeletonView(width: width, height: height)
+            .clipShape(Circle())
+    }
+
     var defaultAvatarImage: some View {
         defaultAvatar.image
             .resizable()

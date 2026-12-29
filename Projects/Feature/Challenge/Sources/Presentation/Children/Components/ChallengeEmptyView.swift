@@ -16,23 +16,12 @@ struct ChallengeEmptyView: View {
     }
     
     var body: some View {
-        VStack(spacing: 12) {
-            image
-
-            VStack(spacing: 4) {
-                MText(
-                    "아직 함께하는 멤버가 없어요",
-                    style: .b3,
-                    color: .gray10
-                )
-
-                MText(
-                    description,
-                    style: .b7,
-                    color: .gray6
-                )
-            }
-        }
+        MEmptyView(
+            image: image,
+            imageSpacing: 12,
+            title: "아직 함께하는 멤버가 없어요",
+            description: description
+        )
     }
     
     private var image: Image {

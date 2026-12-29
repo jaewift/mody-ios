@@ -54,9 +54,6 @@ public struct ReminderExerciseTimeSheet: View {
             .padding(.horizontal, 24)
             .padding(.bottom, 40)
         }
-        .presentationDetents([.height(370)])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(36)
-        .background(Color.systemWhite)
+        .sheetStyle(height: 370)
     }
 }

@@ -10,6 +10,7 @@ import DesignSystem
 import Foundation
 import SwiftUI
 import UIKit
+import Util
 
 struct ChallengeWeeklyProofImage: View {
     @State private var imagePhase: ImagePhase = .empty
@@ -24,12 +25,7 @@ struct ChallengeWeeklyProofImage: View {
     ) {
         self.imageLoader = imageLoader
 
-        let trimmedURLString = proof.imageUrl
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        let imageURL = URL(string: trimmedURLString)
-            ?? trimmedURLString
-                .addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)
-                .flatMap(URL.init(string:))
+        let imageURL = URL(remoteImageString: proof.imageUrl)
         let scale = UIScreen.main.scale
         let pixelSize = CGSize(width: size.width * scale, height: size.height * scale)
         let maximumPixelSize = max(pixelSize.width, pixelSize.height)

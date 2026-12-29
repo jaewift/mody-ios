@@ -11,6 +11,7 @@ import CoreModyImageInterface
 import DesignSystem
 import Foundation
 import SwiftUI
+import Util
 
 struct ChallengeWeeklyProofItem: View {
     private let proof: WeeklyChallengeImageInfo
@@ -45,8 +46,8 @@ private extension ChallengeWeeklyProofItem {
 
             HStack(spacing: 4) {
                 RemoteAvatarView(
-                    imageURL: profileImageURL,
-                    defaultAvatar: defaultAvatar,
+                    imageURL: URL(remoteImageString: proof.profileImageUrl),
+                    defaultAvatar: .assigned(toMemberID: proof.memberId),
                     width: 30,
                     height: 30,
                     imageLoader: imageLoader
@@ -61,30 +62,5 @@ private extension ChallengeWeeklyProofItem {
             .padding(.leading, 16)
             .padding(.top, 16)
         }
-    }
-
-    var profileImageURL: URL? {
-        makeURL(from: proof.profileImageUrl)
-    }
-
-    var defaultAvatar: DefaultAvatar {
-        let avatars = DefaultAvatar.allCases
-        let index = Int(proof.memberId.magnitude % UInt(avatars.count))
-        return avatars[index]
-    }
-
-    func makeURL(from value: String?) -> URL? {
-        guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !value.isEmpty else {
-            return nil
-        }
-
-        if let url = URL(string: value) {
-            return url
-        }
-
-        return value
-            .addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)
-            .flatMap(URL.init(string:))
     }
 }

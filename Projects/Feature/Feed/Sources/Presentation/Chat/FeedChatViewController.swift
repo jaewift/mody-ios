@@ -24,7 +24,7 @@ public final class FeedChatViewController: UIViewController, ReactorKit.View {
     private var selectedCommentId: Int?
 
     var alertHostingController: UIHostingController<MAlertView>?
-    var loadingHostingController: UIHostingController<AnyView>?
+    var loadingHostingController: UIHostingController<MLoadingOverlayView>?
 
     private lazy var menuDismissTapGestureRecognizer = UITapGestureRecognizer(
         target: self,

@@ -5,6 +5,7 @@
 //  Created by 김동준 on 7/14/26.
 //
 
+import Base
 import SwiftUI
 import CommonDomain
 
@@ -44,32 +45,28 @@ extension FeedViewController {
         viewController.modalPresentationStyle = .pageSheet
 
         if let sheetPresentationController = viewController.sheetPresentationController {
-            let identifier = UISheetPresentationController.Detent.Identifier("groupSelect")
+            sheetPresentationController.applySheetStyle(
+                identifier: "groupSelect"
+            ) { [weak self, weak viewController] context in
+                guard let self, let viewController else { return 0 }
 
-            sheetPresentationController.detents = [
-                .custom(identifier: identifier) { [weak self, weak viewController] context in
-                    guard let self, let viewController else { return 0 }
-
-                    let fittingWidth = viewController.view.bounds.width > 0
-                        ? viewController.view.bounds.width
-                        : view.bounds.width
-                    let contentHeight = viewController.sizeThatFits(
-                        in: .init(
-                            width: fittingWidth,
-                            height: .greatestFiniteMagnitude
-                        )
-                    ).height
-                    return min(
-                        max(
-                            0,
-                            contentHeight - DeviceSizeManager.shared.bottomSafeAreaInset
-                        ),
-                        context.maximumDetentValue
+                let fittingWidth = viewController.view.bounds.width > 0
+                    ? viewController.view.bounds.width
+                    : view.bounds.width
+                let contentHeight = viewController.sizeThatFits(
+                    in: .init(
+                        width: fittingWidth,
+                        height: .greatestFiniteMagnitude
                     )
-                }
-            ]
-            sheetPresentationController.prefersGrabberVisible = true
-            sheetPresentationController.preferredCornerRadius = 36
+                ).height
+                return min(
+                    max(
+                        0,
+                        contentHeight - DeviceSizeManager.shared.bottomSafeAreaInset
+                    ),
+                    context.maximumDetentValue
+                )
+            }
         }
 
         present(viewController, animated: true)

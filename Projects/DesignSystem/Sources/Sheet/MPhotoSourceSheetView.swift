@@ -8,6 +8,9 @@
 import SwiftUI
 
 public struct MPhotoSourceSheetView: View {
+    /// 하단 안전 영역을 포함한 시트 높이입니다.
+    public static let sheetHeight: CGFloat = 200
+
     private let onCameraTap: () -> Void
     private let onGalleryTap: () -> Void
 

@@ -125,7 +125,7 @@ private extension WeightSection {
     }
 
     func actionButton(title: String, action: @escaping () -> Void) -> some View {
-        MSmallButton(title, style: .dark, width: .fill, action: action)
+        MSmallButton(title, style: .dark, size: .medium, width: .fill, action: action)
             .disabled(weightRecord == nil)
     }
 }

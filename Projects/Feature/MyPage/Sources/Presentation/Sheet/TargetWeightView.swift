@@ -5,6 +5,7 @@
 //  Created by Jaewift on 12/13/26.
 //
 
+import Base
 import ComposableArchitecture
 import CommonDomain
 import DesignSystem
@@ -38,11 +39,6 @@ struct TargetWeightView: View {
 
             Spacer()
         }
-        .presentationDetents([
-            .height(max(0, Self.sheetHeight - DeviceSizeManager.shared.bottomSafeAreaInset))
-        ])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(36)
-        .background(Color.systemWhite)
+        .sheetStyle(totalHeight: Self.sheetHeight)
     }
 }

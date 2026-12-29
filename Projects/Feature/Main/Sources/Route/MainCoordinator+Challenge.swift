@@ -10,6 +10,7 @@ import CommonDomain
 import CoreModyImageInterface
 import Foundation
 import UIKit
+import Util
 
 @MainActor
 extension MainCoordinator: ChallengeRouter {
@@ -69,20 +70,12 @@ extension MainCoordinator: ChallengeOutputHandler {
                 )
             )
         case let .showAlert(error):
-            let title: String
-            let contents: String
-            if case let .serverError(_, _, fallback) = error {
-                title = fallback.title
-                contents = fallback.message
-            } else {
-                title = error.title
-                contents = error.message
-            }
+            let displayError = error.displayError
 
             mainContainerViewController?.showAlert(
                 configuration: MainAlertConfiguration(
-                    title: title,
-                    contents: contents
+                    title: displayError.title,
+                    contents: displayError.message
                 )
             )
         case .stepChallengeChanged:
@@ -98,14 +91,7 @@ extension MainCoordinator: ChallengeOutputHandler {
 @MainActor
 private extension MainCoordinator {
     func shareWeeklyChallengeImage(from imageURLString: String) {
-        let trimmedURLString = imageURLString
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        let imageURL = URL(string: trimmedURLString)
-            ?? trimmedURLString
-                .addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)
-                .flatMap(URL.init(string:))
-
-        guard let imageURL else {
+        guard let imageURL = URL(remoteImageString: imageURLString) else {
             handle(output: .showAlert(.invalidResponse))
             return
         }

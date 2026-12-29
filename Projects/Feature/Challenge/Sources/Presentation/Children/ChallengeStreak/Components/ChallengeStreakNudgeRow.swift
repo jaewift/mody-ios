@@ -11,6 +11,7 @@ import CoreModyImageInterface
 import DesignSystem
 import Foundation
 import SwiftUI
+import Util
 
 struct ChallengeStreakNudgeRow: View {
     private let nickname: String?
@@ -51,29 +52,15 @@ struct ChallengeStreakNudgeRow: View {
 }
 
 private extension ChallengeStreakNudgeRow {
-    @ViewBuilder
     var avatar: some View {
-        if recordedToday != nil {
-            RemoteAvatarView(
-                imageURL: resolvedProfileImageURL,
-                defaultAvatar: .smileLight,
-                width: 40,
-                height: 40,
-                imageLoader: imageLoader
-            )
-        } else {
-            SkeletonView(width: 40, height: 40)
-                .clipShape(Circle())
-        }
-    }
-
-    var resolvedProfileImageURL: URL? {
-        guard let profileImageURL else { return nil }
-
-        let trimmedURLString = profileImageURL.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedURLString.isEmpty else { return nil }
-
-        return URL(string: trimmedURLString)
+        RemoteAvatarView(
+            imageURL: URL(remoteImageString: profileImageURL),
+            defaultAvatar: .smileLight,
+            width: 40,
+            height: 40,
+            isLoading: recordedToday == nil,
+            imageLoader: imageLoader
+        )
     }
 
     @ViewBuilder

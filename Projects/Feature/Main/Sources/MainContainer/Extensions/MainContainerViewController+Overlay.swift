@@ -5,6 +5,7 @@
 //  Created by 김동준 on 7/5/26
 //
 
+import Base
 import DesignSystem
 import SnapKit
 import SwiftUI
@@ -74,7 +75,7 @@ extension MainContainerViewController {
         currentOverlayViewController = overlayViewController
 
         guard animated else {
-            removeOverlay(previousOverlayViewController)
+            previousOverlayViewController?.detachFromParent()
             return
         }
 
@@ -83,8 +84,8 @@ extension MainContainerViewController {
             animations: {
                 overlayViewController.view.alpha = 1
             },
-            completion: { [weak self] _ in
-                self?.removeOverlay(previousOverlayViewController)
+            completion: { _ in
+                previousOverlayViewController?.detachFromParent()
             }
         )
     }
@@ -126,10 +127,7 @@ extension MainContainerViewController {
 
 private extension MainContainerViewController {
     func showLoadingOverlay() {
-        let loadingView = MLoadingIndicatorView()
-            .greedyFrame()
-            .background(Color.systemBlack.opacity(0.6))
-        let hostingController = UIHostingController(rootView: loadingView)
+        let hostingController = UIHostingController(rootView: MLoadingOverlayView())
 
         showOverlay(hostingController, animated: false)
     }
@@ -142,13 +140,5 @@ private extension MainContainerViewController {
                 button.perform()
             }
         }
-    }
-
-    func removeOverlay(_ overlayViewController: UIViewController?) {
-        guard let overlayViewController else { return }
-
-        overlayViewController.willMove(toParent: nil)
-        overlayViewController.view.removeFromSuperview()
-        overlayViewController.removeFromParent()
     }
 }

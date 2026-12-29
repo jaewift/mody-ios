@@ -5,6 +5,7 @@
 //  Created by Jaewift on 12/13/26.
 //
 
+import Base
 import ComposableArchitecture
 import CommonDomain
 import DesignSystem
@@ -46,12 +47,7 @@ struct FeedbackView: View {
             Spacer()
         }
         .padding(.horizontal, 24)
-        .presentationDetents([
-            .height(max(0, Metric.sheetHeight - DeviceSizeManager.shared.bottomSafeAreaInset))
-        ])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(36)
-        .background(Color.systemWhite)
+        .sheetStyle(totalHeight: Metric.sheetHeight)
         .contentShape(Rectangle())
         .onTapGesture { isEditorFocused = false }
     }

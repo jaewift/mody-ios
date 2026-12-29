@@ -20,6 +20,13 @@ public enum NetworkError: Error, Equatable {
 }
 
 public extension NetworkError {
+    /// 사용자에게 보여줄 오류입니다. 서버 오류는 원문 대신 대체 오류를 씁니다.
+    var displayError: NetworkError {
+        guard case let .serverError(_, _, fallback) = self else { return self }
+
+        return fallback
+    }
+
     var title: String {
         switch self {
         case .unauthorized:
